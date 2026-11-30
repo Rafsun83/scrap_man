@@ -1,6 +1,8 @@
 import type { LandingStringKey } from '@bw/shared'
 import { Icon, type IconName } from '../components/Icon'
 import { SectionHeading } from '../components/SectionHeading'
+import { VideoCard } from '../components/VideoCard'
+import { VIDEOS } from '../lib/video'
 import { useT } from '../lib/i18n'
 
 const IMPACTS: { icon: IconName; title: LandingStringKey; text: LandingStringKey }[] = [
@@ -35,6 +37,36 @@ export function Green() {
             </li>
           ))}
         </ul>
+
+        <div className="demo flip reveal">
+          <VideoCard
+            source={VIDEOS.green}
+            title={t('videoGreenTitle')}
+            tone="green"
+            cover={
+              <>
+                <span className="cover-loop">
+                  {(['newspaper', 'bottle', 'device', 'carton', 'recycle'] as const).map((n) => (
+                    <span key={n} className={`cover-bubble ${n}`}>
+                      <Icon name={n} size={26} />
+                    </span>
+                  ))}
+                </span>
+                <span className="cover-leaf">
+                  <Icon name="leaf" size={120} />
+                </span>
+              </>
+            }
+          />
+          <div className="demo-copy">
+            <p className="demo-kicker green">
+              <Icon name="play" size={16} />
+              {t('videoGreenKicker')}
+            </p>
+            <h3>{t('videoGreenTitle')}</h3>
+            <p className="muted">{t('videoGreenText')}</p>
+          </div>
+        </div>
 
         <div className="green-bottom">
           <div className="cycle-card reveal">

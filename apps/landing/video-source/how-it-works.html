@@ -1,0 +1,376 @@
+<!doctype html>
+<!--
+  Source of public/videos/how-it-works.mp4: a 36 s canvas animation of the four steps, in Bangla.
+  Re-record with `node video-source/record.mjs` from apps/landing (needs Google Chrome). Open this file over http
+  (the script serves it) to preview: the animation loops; add #t=12 to the URL to hold one moment.
+-->
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<title>How it works video</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=block" />
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+const W = 1280, H = 720, DURATION = 36
+const C = {
+  ink: '#13304a', ink2: '#1c3f60', signal: '#ffc72c', signalSoft: '#fff4cc', money: '#0b7a5c', moneyBg: '#e4f2ec',
+  ground: '#f7f8f5', surface: '#ffffff', line: '#e6e9e3', lineStrong: '#d5dad2', muted: '#5b6b7a', focus: '#8a97a3',
+}
+const ICONS = {
+  scale: 'M12 3v18M5 21h14M4 7h16M7 7l-3 7a3 3 0 0 0 6 0L7 7Zm10 0-3 7a3 3 0 0 0 6 0l-3-7Z',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  key: 'M14 10a4 4 0 1 1-1.2-2.8L21 7v3h-2v2h-2v2l-3-.2M8 10h.01',
+  cash: 'M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM6 10v4M18 10v4',
+  check: 'M4 12l5 5L20 6',
+  checkCircle: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8 12l3 3 5-6',
+  pin: 'M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12ZM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+  truck: 'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
+  leaf: 'M5 19c0-8 5-14 15-15-1 10-7 15-15 15ZM5 19l7-7',
+  recycle: 'M7 19H4.5a1.8 1.8 0 0 1-1.5-2.7L5.5 12M12 4.5l1.5-2.6a1.8 1.8 0 0 1 3 0L19 6M17 19h2.5a1.8 1.8 0 0 0 1.5-2.7L18.5 12M8.5 8 12 4.5 15 8M14 16l-2 3 2 3M5.5 12 2 13M18.5 12 22 13M12 19H8',
+  home: 'M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6',
+  iron: 'M4 7h16M4 12h16M4 17h16M7 4v16M17 4v16',
+  newspaper: 'M4 5h13v14H6a2 2 0 0 1-2-2V5ZM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4',
+  bottle: 'M10 2h4v3l2 3v12a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-3V2ZM8 12h8',
+  carton: 'M3 8l9-4 9 4v9l-9 4-9-4V8ZM3 8l9 4 9-4M12 12v9',
+}
+const PATHS = Object.fromEntries(Object.entries(ICONS).map(([k, d]) => [k, new Path2D(d)]))
+
+const cv = document.getElementById('c')
+const g = cv.getContext('2d')
+const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src })
+let LOGO
+
+// ---------- helpers ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const prog = (t, a, b) => clamp((t - a) / (b - a))
+const out = (x) => 1 - Math.pow(1 - x, 3)
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
+const lerp = (a, b, x) => a + (b - a) * x
+const back = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2) }
+
+function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r) }
+function fillRR(x, y, w, h, r, fill, stroke, lw = 1.5) {
+  rr(x, y, w, h, r)
+  if (fill) { g.fillStyle = fill; g.fill() }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke() }
+}
+function text(s, x, y, { size = 20, weight = 500, display = false, color = C.ink, align = 'left', base = 'alphabetic' } = {}) {
+  g.font = `${weight} ${size}px ${display ? "'Anek Bangla'" : "'Hind Siliguri'"}`
+  g.fillStyle = color; g.textAlign = align; g.textBaseline = base
+  g.fillText(s, x, y)
+}
+function icon(name, x, y, size, color, lw = 2) {
+  g.save(); g.translate(x, y); g.scale(size / 24, size / 24)
+  g.strokeStyle = color; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'
+  g.stroke(PATHS[name]); g.restore()
+}
+function circle(x, y, r, fill, stroke, lw = 2) {
+  g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2)
+  if (fill) { g.fillStyle = fill; g.fill() }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke() }
+}
+function shadow(blur = 40, y = 16, a = 0.14) { g.shadowColor = `rgba(19,48,74,${a})`; g.shadowBlur = blur; g.shadowOffsetY = y }
+function noShadow() { g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0 }
+/** Fades and lifts whatever `draw` paints in, starting at `at`. */
+function appear(t, at, draw, dur = 0.45, lift = 14) {
+  const p = out(prog(t, at, at + dur)); if (p <= 0) return
+  g.save(); g.globalAlpha *= p; g.translate(0, (1 - p) * lift); draw(p); g.restore()
+}
+function button(x, y, w, h, label, pressed, iconName) {
+  const s = pressed ? 0.96 : 1
+  g.save(); g.translate(x + w / 2, y + h / 2); g.scale(s, s); g.translate(-(x + w / 2), -(y + h / 2))
+  fillRR(x, y, w, h, 12, C.ink)
+  const tw = (g.font = "600 17px 'Hind Siliguri'", g.measureText(label).width)
+  const total = tw + (iconName ? 30 : 0)
+  if (iconName) icon(iconName, x + w / 2 - total / 2, y + h / 2 - 10, 20, '#fff')
+  text(label, x + w / 2 - total / 2 + (iconName ? 30 : 0), y + h / 2 + 6, { size: 17, weight: 600, color: '#fff' })
+  g.restore()
+}
+
+// ---------- background, step header, progress ----------
+function background(t) {
+  g.fillStyle = C.ground; g.fillRect(0, 0, W, H)
+  const glow = g.createRadialGradient(1000, 120, 0, 1000, 120, 520)
+  glow.addColorStop(0, 'rgba(255,199,44,0.22)'); glow.addColorStop(1, 'rgba(255,199,44,0)')
+  g.fillStyle = glow; g.fillRect(0, 0, W, H)
+  g.fillStyle = 'rgba(19,48,74,0.06)'
+  for (let x = 16; x < W; x += 24) for (let y = 16; y < 260; y += 24) { g.beginPath(); g.arc(x, y, 1, 0, 7); g.fill() }
+}
+const STEPS = ['জিনিস বাছাই করুন', 'সময় ঠিক করুন', 'কোড মিলিয়ে ওজন', 'দাম বুঝে নিন']
+const BN = ['১', '২', '৩', '৪']
+function stepCopy(t, i, sub) {
+  appear(t, 0.2, () => {
+    fillRR(110, 210, 118, 36, 18, C.signalSoft)
+    text(`ধাপ ${BN[i]} / ৪`, 169, 235, { size: 17, weight: 600, align: 'center' })
+  })
+  appear(t, 0.35, () => text(STEPS[i], 108, 318, { size: 54, weight: 700, display: true }))
+  appear(t, 0.55, () => sub.forEach((l, k) => text(l, 110, 372 + k * 34, { size: 22, color: C.muted })))
+  // progress dots
+  for (let k = 0; k < 4; k++) {
+    const active = k === i, done = k < i
+    fillRR(110 + k * 58, 600, active ? 46 : 46, 6, 3, active ? C.ink : done ? C.money : C.lineStrong)
+  }
+}
+function phone(t, drawScreen) {
+  const x = 790, y = 46, w = 340, h = 628
+  appear(t, 0.1, () => {
+    shadow(60, 30, 0.18); fillRR(x, y, w, h, 44, '#0d2236'); noShadow()
+    fillRR(x + 12, y + 12, w - 24, h - 24, 34, C.surface)
+    fillRR(x + w / 2 - 50, y + 22, 100, 22, 11, '#0d2236')
+    g.save(); rr(x + 12, y + 12, w - 24, h - 24, 34); g.clip()
+    drawScreen(x + 12, y + 12, w - 24, h - 24)
+    g.restore()
+  }, 0.6, 30)
+}
+function screenTitle(x, y, s) { text(s, x + 22, y + 92, { size: 24, weight: 700, display: true }) }
+
+// ---------- scenes ----------
+function intro(t) {
+  background(t)
+  const p = back(prog(t, 0.1, 0.9))
+  g.save(); g.translate(W / 2, 250); g.scale(p, p)
+  shadow(50, 20, 0.2); g.drawImage(LOGO, -70, -70, 140, 140); noShadow(); g.restore()
+  appear(t, 0.6, () => text('ভাঙ্গারিওয়ালা', W / 2, 400, { size: 64, weight: 800, display: true, align: 'center' }))
+  appear(t, 0.9, () => text('কীভাবে কাজ করে · চারটি সহজ ধাপ', W / 2, 455, { size: 26, color: C.muted, align: 'center' }))
+  appear(t, 1.3, () => {
+    fillRR(W / 2 - 170, 500, 340, 44, 22, C.surface, C.line)
+    icon('pin', W / 2 - 150, 510, 22, C.money)
+    text('পুরো ঢাকায়, ঘরের দরজায়', W / 2 + 12, 530, { size: 19, weight: 600, align: 'center' })
+  })
+}
+
+const ITEMS = [['iron', 'লোহা'], ['newspaper', 'পুরোনো পত্রিকা'], ['bottle', 'প্লাস্টিক'], ['carton', 'কার্টন']]
+function step1(t) {
+  background(t)
+  stepCopy(t, 0, ['কী কী বিক্রি করবেন বেছে নিন,', 'আনুমানিক ওজন দিন।'])
+  phone(t, (x, y, w) => {
+    screenTitle(x, y, 'কী বিক্রি করবেন?')
+    ITEMS.forEach(([ic, name], k) => {
+      const cy = y + 120 + k * 78
+      const sel = t > 1.4 + k * 0.7 && k !== 3
+      fillRR(x + 20, cy, w - 40, 64, 10, sel ? C.signalSoft : C.surface, sel ? C.focus : C.line)
+      fillRR(x + 34, cy + 12, 40, 40, 8, sel ? C.signal : C.ground)
+      icon(ic, x + 42, cy + 20, 24, C.ink)
+      text(name, x + 88, cy + 40, { size: 19, weight: 600 })
+      if (sel) {
+        const p = back(prog(t, 1.4 + k * 0.7, 1.7 + k * 0.7))
+        g.save(); g.translate(x + w - 50, cy + 32); g.scale(p, p)
+        circle(0, 0, 14, C.money); icon('check', -9, -9, 18, '#fff', 3); g.restore()
+      }
+    })
+    appear(t, 3.8, () => {
+      const cy = y + 440
+      text('আনুমানিক ওজন', x + 22, cy, { size: 16, color: C.muted })
+      fillRR(x + 20, cy + 12, w - 40, 58, 10, C.surface, C.line)
+      fillRR(x + 30, cy + 21, 40, 40, 8, C.ground); text('−', x + 50, cy + 49, { size: 26, align: 'center' })
+      fillRR(x + w - 70, cy + 21, 40, 40, 8, C.ground); text('+', x + w - 50, cy + 49, { size: 26, align: 'center' })
+      const kg = Math.round(lerp(2, 8, inOut(prog(t, 4.1, 5.3))))
+      text(`${String(kg).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d])} কেজি`, x + w / 2, cy + 50, { size: 24, weight: 700, display: true, align: 'center' })
+    })
+  })
+}
+
+const SLOTS = ['সকাল ৯টা–১২টা', 'দুপুর ১২টা–৩টা', 'বিকেল ৩টা–৬টা']
+function step2(t) {
+  background(t)
+  stepCopy(t, 1, ['সকাল, দুপুর বা বিকেল বেছে নিন।', 'কাছের সংগ্রাহকেরা অনুরোধ পাবেন।'])
+  phone(t, (x, y, w, h) => {
+    if (t < 4) {
+      screenTitle(x, y, 'কখন আসবেন?')
+      SLOTS.forEach((s, k) => {
+        const cy = y + 122 + k * 72
+        const sel = k === 1 && t > 1.6
+        fillRR(x + 20, cy, w - 40, 58, 10, sel ? C.signalSoft : C.surface, sel ? C.focus : C.line)
+        icon('calendar', x + 36, cy + 17, 22, C.ink)
+        text(s, x + 70, cy + 36, { size: 18, weight: 600 })
+        circle(x + w - 46, cy + 29, 10, C.surface, sel ? C.ink : C.lineStrong, sel ? 6 : 2)
+      })
+      appear(t, 2.2, () => button(x + 20, y + h - 96, w - 40, 56, 'অনুরোধ পাঠান', t > 3.2 && t < 3.5, 'check'))
+    } else {
+      // searching radar
+      const cx = x + w / 2, cy = y + 250
+      for (const r of [120, 80, 40]) circle(cx, cy, r, null, C.line, 1.5)
+      const ping = ((t - 4) % 1.6) / 1.6
+      g.save(); g.globalAlpha = 0.5 * (1 - ping); circle(cx, cy, 30 + ping * 100, null, C.money, 3); g.restore()
+      circle(cx, cy, 26, C.surface, C.lineStrong); icon('home', cx - 12, cy - 12, 24, C.ink)
+      const dots = [[0.6, -40], [0.85, 130], [0.5, 220]]
+      dots.forEach(([d, a], k) => appear(t, 4.5 + k * 0.4, () => {
+        const ang = (a * Math.PI) / 180, px = cx + Math.sin(ang) * d * 120, py = cy - Math.cos(ang) * d * 120
+        circle(px, py, 17, '#e7f3ef', C.money, 2); icon('truck', px - 9, py - 9, 18, C.money)
+        circle(px + 13, py - 13, 5, C.money, '#fff', 2)
+      }, 0.3, 0))
+      appear(t, 4.3, () => {
+        text('কাছের সংগ্রাহক খোঁজা হচ্ছে', cx, y + 430, { size: 22, weight: 700, display: true, align: 'center' })
+        text('১ কিমির মধ্যে খোঁজা হচ্ছে', cx, y + 462, { size: 16, color: C.muted, align: 'center' })
+      })
+      appear(t, 5.6, () => {
+        fillRR(x + 20, y + 490, w - 40, 54, 27, C.moneyBg)
+        text('জসিম অনুরোধটি নিয়েছেন', cx, y + 524, { size: 18, weight: 600, color: C.money, align: 'center' })
+      })
+    }
+  })
+}
+
+function step3(t) {
+  background(t)
+  stepCopy(t, 2, ['সংগ্রাহক এলে ৪ সংখ্যার কোডটি বলুন,', 'তারপর আপনার সামনেই ওজন।'])
+  phone(t, (x, y, w) => {
+    screenTitle(x, y, 'জসিম আসছেন')
+    // little map
+    const mx = x + 20, my = y + 116, mw = w - 40, mh = 220
+    fillRR(mx, my, mw, mh, 12, '#eef2ea', C.line)
+    g.save(); rr(mx, my, mw, mh, 12); g.clip()
+    g.strokeStyle = '#fff'; g.lineWidth = 14
+    g.beginPath(); g.moveTo(mx - 10, my + 170); g.lineTo(mx + 120, my + 170); g.lineTo(mx + 120, my + 60); g.lineTo(mx + mw + 10, my + 60); g.stroke()
+    g.beginPath(); g.moveTo(mx + 200, my - 10); g.lineTo(mx + 200, my + mh + 10); g.stroke()
+    // route
+    const pts = [[mx + 20, my + 170], [mx + 120, my + 170], [mx + 120, my + 60], [mx + 230, my + 60]]
+    g.setLineDash([8, 8]); g.strokeStyle = C.money; g.lineWidth = 3
+    g.beginPath(); pts.forEach(([a, b], k) => (k ? g.lineTo(a, b) : g.moveTo(a, b))); g.stroke(); g.setLineDash([])
+    // truck along the route
+    const segs = [100, 110, 110], total = 320
+    let d = inOut(prog(t, 0.8, 3.4)) * total, k = 0
+    while (k < 2 && d > segs[k]) { d -= segs[k]; k++ }
+    const f = Math.min(1, d / segs[k]), [ax, ay] = pts[k], [bx, by] = pts[k + 1]
+    const tx = lerp(ax, bx, f), ty = lerp(ay, by, f)
+    g.restore()
+    circle(mx + 250, my + 60, 20, C.ink); icon('home', mx + 240, my + 50, 20, C.signal)
+    circle(tx, ty, 18, C.surface, C.money, 2.5); icon('truck', tx - 10, ty - 10, 20, C.money)
+    appear(t, 3.6, () => {
+      text('আপনার পিকআপ কোড', x + w / 2, y + 380, { size: 17, color: C.muted, align: 'center' })
+      '৪৭২৯'.split('').forEach((dgt, i) => {
+        const p = back(prog(t, 3.9 + i * 0.25, 4.2 + i * 0.25))
+        const bx = x + 38 + i * 66
+        g.save(); g.translate(bx + 27, y + 430); g.scale(p, p)
+        fillRR(-27, -34, 54, 68, 8, C.surface, i === 3 ? C.focus : C.lineStrong, 1.5)
+        text(dgt, 0, 15, { size: 38, weight: 700, display: true, align: 'center' })
+        g.restore()
+      })
+      appear(t, 5.2, () => {
+        fillRR(x + 20, y + 490, w - 40, 54, 27, C.moneyBg)
+        icon('key', x + 46, y + 505, 22, C.money)
+        text('সংগ্রাহককে এই কোডটি বলুন', x + w / 2 + 14, y + 524, { size: 17, weight: 600, color: C.money, align: 'center' })
+      })
+    })
+  })
+}
+
+const LINES = [['লোহা', '৫.০ কেজি', '৳৩৫০'], ['পুরোনো পত্রিকা', '৩.০ কেজি', '৳১০৫']]
+function step4(t) {
+  background(t)
+  stepCopy(t, 3, ['ওজন মেনে নিলে তবেই বিক্রি।', 'টাকা নিন ক্যাশ, বিকাশ বা নগদে।'])
+  phone(t, (x, y, w, h) => {
+    if (t < 4.2) {
+      screenTitle(x, y, 'ওজন মিলিয়ে নিন')
+      LINES.forEach(([n, kg, tk], k) => appear(t, 0.9 + k * 0.5, () => {
+        const cy = y + 120 + k * 74
+        fillRR(x + 20, cy, w - 40, 62, 10, C.surface, C.line)
+        icon('scale', x + 34, cy + 19, 24, C.ink)
+        text(n, x + 70, cy + 28, { size: 17, weight: 600 })
+        text(kg, x + 70, cy + 50, { size: 15, color: C.muted })
+        text(tk, x + w - 36, cy + 40, { size: 22, weight: 700, display: true, align: 'right' })
+      }))
+      appear(t, 2.0, () => {
+        g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 20, y + 290); g.lineTo(x + w - 20, y + 290); g.stroke()
+        text('মোট', x + 22, y + 334, { size: 20, weight: 600 })
+        text('৳৪৫৫', x + w - 22, y + 338, { size: 38, weight: 800, display: true, align: 'right', color: C.money })
+      })
+      appear(t, 2.6, () => button(x + 20, y + h - 96, w - 40, 56, 'ওজন ঠিক আছে', t > 3.6 && t < 3.9, 'check'))
+    } else {
+      const cx = x + w / 2
+      const p = back(prog(t, 4.3, 4.8))
+      g.save(); g.translate(cx, y + 200); g.scale(p, p); circle(0, 0, 64, C.money); icon('check', -32, -32, 64, '#fff', 3.2); g.restore()
+      appear(t, 4.7, () => {
+        text('টাকা পেয়েছেন', cx, y + 320, { size: 30, weight: 700, display: true, align: 'center' })
+        text('৳৪৫৫', cx, y + 372, { size: 44, weight: 800, display: true, align: 'center', color: C.money })
+      })
+      appear(t, 5.2, () => ['ক্যাশ', 'বিকাশ', 'নগদ'].forEach((m, k) => {
+        const bx = x + 22 + k * 96
+        fillRR(bx, y + 410, 84, 44, 22, k === 0 ? C.signalSoft : C.surface, k === 0 ? C.focus : C.line)
+        text(m, bx + 42, y + 438, { size: 17, weight: 600, align: 'center' })
+      }))
+    }
+  })
+}
+
+function outro(t) {
+  g.fillStyle = C.money; g.fillRect(0, 0, W, H)
+  const glow = g.createRadialGradient(W * 0.75, H * 0.3, 0, W * 0.75, H * 0.3, 600)
+  glow.addColorStop(0, 'rgba(255,199,44,0.28)'); glow.addColorStop(1, 'rgba(255,199,44,0)')
+  g.fillStyle = glow; g.fillRect(0, 0, W, H)
+  g.save(); g.globalAlpha = 0.08; icon('leaf', 820, 80, 520, '#fff', 1.2); g.restore()
+  const p = back(prog(t, 0.2, 0.8))
+  g.save(); g.translate(W / 2, 190); g.scale(p, p); circle(0, 0, 54, 'rgba(255,255,255,0.14)'); icon('recycle', -30, -30, 60, C.signal, 2.2); g.restore()
+  appear(t, 0.6, () => text('প্রতি কেজি ভাঙ্গারি,', W / 2, 330, { size: 54, weight: 700, display: true, align: 'center', color: '#fff' }))
+  appear(t, 0.9, () => text('সবুজ বাংলাদেশের পথে এক ধাপ।', W / 2, 400, { size: 54, weight: 700, display: true, align: 'center', color: '#fff' }))
+  appear(t, 1.6, () => {
+    fillRR(W / 2 - 230, 470, 460, 96, 20, '#fff')
+    g.drawImage(LOGO, W / 2 - 210, 486, 64, 64)
+    text('ভাঙ্গারিওয়ালা', W / 2 - 128, 516, { size: 30, weight: 800, display: true })
+    text('ন্যায্য দর, সঠিক ওজন · পুরো ঢাকায়', W / 2 - 128, 548, { size: 18, color: C.muted })
+  })
+}
+
+// scene list: [start, end, draw]
+const SCENES = [[0, 3.6, intro], [3.6, 10, step1], [10, 17.4, step2], [17.4, 24.2, step3], [24.2, 31, step4], [31, 36, outro]]
+const FADE = 0.35
+function frame(T) {
+  for (const [a, b, draw] of SCENES) {
+    if (T < a - FADE || T > b) continue
+    g.save()
+    g.globalAlpha = clamp((T - a + FADE) / FADE) * clamp((b - T) / FADE + (b === DURATION ? 1 : 0))
+    draw(Math.max(0, T - a))
+    g.restore()
+  }
+}
+
+async function ready() {
+  await Promise.all([document.fonts.load("700 40px 'Anek Bangla'", 'ক'), document.fonts.load("800 40px 'Anek Bangla'", 'ক'), document.fonts.load("500 20px 'Hind Siliguri'", 'ক'), document.fonts.load("600 20px 'Hind Siliguri'", 'ক')])
+  LOGO = await img('../public/logo.png')
+}
+
+/** Plays the animation once in real time while recording the canvas; resolves to the MP4 as base64. */
+window.record = async () => {
+  await ready()
+  const stream = cv.captureStream(30)
+  const rec = new MediaRecorder(stream, { mimeType: 'video/mp4;codecs=avc1.42E01E', videoBitsPerSecond: 3_000_000 })
+  const chunks = []
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data)
+  const done = new Promise((ok) => (rec.onstop = ok))
+  frame(0); rec.start()
+  const start = performance.now()
+  await new Promise((ok) => {
+    const tick = () => {
+      const T = (performance.now() - start) / 1000
+      frame(Math.min(T, DURATION))
+      if (T >= DURATION) return ok()
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
+  rec.stop(); await done
+  const buf = new Uint8Array(await new Blob(chunks, { type: 'video/mp4' }).arrayBuffer())
+  let bin = ''
+  for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return btoa(bin)
+}
+
+/** Preview: loop, or hold the moment given as #t=seconds. */
+window.preview = async () => {
+  await ready()
+  const hold = parseFloat((location.hash.match(/t=([\d.]+)/) || [])[1])
+  if (!isNaN(hold)) return frame(hold)
+  const start = performance.now()
+  const tick = () => { frame(((performance.now() - start) / 1000) % DURATION); requestAnimationFrame(tick) }
+  requestAnimationFrame(tick)
+}
+if (!navigator.webdriver && !location.search.includes('record')) window.preview()
+</script>
+</body>
+</html>
