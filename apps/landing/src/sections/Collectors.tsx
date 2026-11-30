@@ -1,5 +1,6 @@
 import { localDigits, type LandingStringKey } from '@bw/shared'
 import { Icon } from '../components/Icon'
+import { APP_LINK } from '../lib/app-link'
 import { SectionHeading } from '../components/SectionHeading'
 import { useT } from '../lib/i18n'
 
@@ -30,10 +31,11 @@ export function Collectors() {
               </li>
             ))}
           </ul>
-          <p className="app-soon on-dark">
+          <a className="app-soon on-dark" href="#app">
             <Icon name="phone" size={18} />
-            {t('appSoon')}
-          </p>
+            {t(APP_LINK.demo ? 'appSoon' : 'appGetLink')}
+            <Icon name="arrowRight" size={16} />
+          </a>
         </div>
 
         <div className="collector-cards">

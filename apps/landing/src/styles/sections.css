@@ -436,3 +436,51 @@
   display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
   padding: 32px 12px; color: var(--muted);
 }
+.app-soon.on-dark:hover { color: #fff; }
+
+/* Get the app: Google Play button and QR code (demo until VITE_PLAY_STORE_URL is set) */
+.app-panel {
+  display: grid; grid-template-columns: 1.3fr 1fr; gap: 56px; align-items: center;
+  background: var(--ground); border: 1px solid var(--line); border-radius: var(--radius-xl); padding: 56px 64px;
+}
+.app-points { display: flex; flex-direction: column; gap: 10px; margin: 20px 0 28px; font-size: 16px; font-weight: 500; }
+.app-points li { display: flex; align-items: center; gap: 10px; }
+.app-points svg { flex: none; color: var(--money); }
+.app-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.play-btn {
+  display: inline-flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 24px 0 18px;
+  border: 0; border-radius: var(--radius-md); background: var(--ink); color: #fff; font: inherit;
+  font-size: 20px; font-weight: 700; line-height: 1.1; text-align: left; text-decoration: none; cursor: pointer;
+}
+.play-btn small { display: block; font-size: 12px; font-weight: 500; letter-spacing: 0.02em; opacity: 0.85; }
+.play-btn svg { flex: none; color: var(--signal); }
+a.play-btn:hover { background: var(--ink-2); color: #fff; }
+.play-btn[aria-disabled='true'] { cursor: not-allowed; opacity: 0.6; }
+.demo-tag {
+  display: inline-block; padding: 4px 10px; border-radius: 6px; background: var(--signal-soft); color: var(--ink);
+  font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.app-demo-note { display: flex; gap: 8px; align-items: flex-start; margin-top: 16px; max-width: 520px; font-size: 14px; color: var(--muted); }
+.app-demo-note svg { flex: none; margin-top: 2px; }
+.qr-card { margin: 0; justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.qr-frame {
+  position: relative; padding: 16px; background: #fff; border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow);
+}
+.qr-code { display: block; width: 200px; height: 200px; }
+.qr-card.demo .qr-code { opacity: 0.35; }
+.qr-demo-badge {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg);
+  padding: 6px 14px; border: 2px solid var(--ink); border-radius: 6px; background: var(--signal);
+  color: var(--ink); font-size: 16px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.qr-card figcaption { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; color: var(--muted); max-width: 280px; text-align: left; }
+.qr-card figcaption svg { flex: none; }
+@media (max-width: 960px) {
+  .app-panel { grid-template-columns: 1fr; gap: 36px; padding: 40px 32px; }
+}
+@media (max-width: 560px) {
+  .app-panel { padding: 28px 20px; }
+  /* Phones open the store with the button; the QR code is for computer screens. */
+  .qr-card { display: none; }
+}

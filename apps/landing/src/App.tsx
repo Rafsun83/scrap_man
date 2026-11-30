@@ -4,6 +4,7 @@ import { useReveal } from './hooks/useReveal'
 import { Collectors } from './sections/Collectors'
 import { Faq } from './sections/Faq'
 import { Footer } from './sections/Footer'
+import { GetApp } from './sections/GetApp'
 import { Green } from './sections/Green'
 import { Header } from './sections/Header'
 import { Hero } from './sections/Hero'
@@ -35,6 +36,7 @@ export function App({ loadRates }: { loadRates?: () => Promise<RateBoard> }) {
         <Green />
         <Safety />
         <Collectors />
+        <GetApp />
         <Faq />
       </main>
       <Footer />

@@ -11,6 +11,7 @@ const NAV: { href: string; label: LandingStringKey }[] = [
   { href: '#green', label: 'navGreen' },
   { href: '#safety', label: 'navSafety' },
   { href: '#collectors', label: 'navCollectors' },
+  { href: '#app', label: 'navApp' },
   { href: '#faq', label: 'navFaq' },
 ]
 

@@ -14,6 +14,9 @@ COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile --filter "@bw/landing..." --ignore-scripts
 COPY packages/shared packages/shared
 COPY apps/landing apps/landing
+# Google Play listing for "Get the app" (src/lib/app-link.ts); empty builds the demo section.
+ARG VITE_PLAY_STORE_URL=""
+ENV VITE_PLAY_STORE_URL=$VITE_PLAY_STORE_URL
 RUN pnpm --filter @bw/shared build && pnpm --filter @bw/landing exec vite build
 
 FROM nginx:1.27-alpine AS runtime

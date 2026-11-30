@@ -7,4 +7,6 @@ interface ImportMetaEnv {
   readonly VITE_VIDEO_HOW?: string
   /** Environment video: a YouTube link or a video file path/URL. */
   readonly VITE_VIDEO_GREEN?: string
+  /** Google Play listing of the app. Unset: the "Get the app" section is a demo. See src/lib/app-link.ts. */
+  readonly VITE_PLAY_STORE_URL?: string
 }

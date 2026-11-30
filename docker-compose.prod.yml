@@ -86,6 +86,9 @@ services:
     build:
       context: .
       dockerfile: docker/landing/Dockerfile
+      args:
+        # Google Play listing for the "Get the app" button and QR code; empty keeps the section a demo.
+        VITE_PLAY_STORE_URL: ${PLAY_STORE_URL:-}
     depends_on:
       - api
     ports:
