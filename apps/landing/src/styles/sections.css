@@ -432,3 +432,7 @@
   .cover-phone { display: none; }
   .cover-mascot { right: 2%; width: 46%; }
 }
+.items-state {
+  display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
+  padding: 32px 12px; color: var(--muted);
+}

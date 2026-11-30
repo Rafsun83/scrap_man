@@ -682,6 +682,153 @@
             "description": "Admin only. Publishes (or corrects) the per-kg rates for today or a later date. ELECTRONICS is priced on inspection and takes no rate."
           },
           "response": []
+        },
+        {
+          "name": "List categories with removed ones",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories?includeRemoved=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "includeRemoved",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "Public. Every category, removed ones with isActive false, for names in history."
+          },
+          "response": []
+        },
+        {
+          "name": "Add a category (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nameBn\": \"তামার তার\",\n  \"nameEn\": \"Copper wire\",\n  \"hintBn\": \"বিদ্যুতের পুরোনো তার\",\n  \"hintEn\": \"Old electric wire\",\n  \"pricingType\": \"PER_KG\",\n  \"icon\": \"wire\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            },
+            "description": "Admin only. The code (COPPER_WIRE) is made from nameEn. A second run answers 400 with details.existingCode. Sends categories.changed."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove a category (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/COPPER_WIRE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "COPPER_WIRE"
+              ]
+            },
+            "description": "Admin only. Hides it from lists, rates and new requests; existing pickups keep it. Send isActive true to restore; nameBn, nameEn, hintBn, hintEn and icon can change too."
+          },
+          "response": []
         }
       ]
     },

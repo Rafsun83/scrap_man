@@ -1,3 +1,4 @@
+import type { CategoryIcon } from '@bw/shared';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { Category } from '../api/types';
@@ -9,6 +10,7 @@ import { body, borderWidth, cardShadow, colors, display, minTouch, radius, tones
  * No animation; selection is a grey border.
  */
 
+/** Feather icon and tile tint for each shared category icon key (`CATEGORY_ICONS` in @bw/shared). */
 const CATEGORY_LOOK: Record<string, { icon: IconName; tint: string }> = {
   iron: { icon: 'tool', tint: '#E8ECF1' },
   newspaper: { icon: 'file-text', tint: '#FFF4D6' },
@@ -16,7 +18,12 @@ const CATEGORY_LOOK: Record<string, { icon: IconName; tint: string }> = {
   carton: { icon: 'package', tint: '#F3ECE2' },
   can: { icon: 'archive', tint: '#F1EAF6' },
   device: { icon: 'monitor', tint: '#E6EEF5' },
-};
+  glass: { icon: 'coffee', tint: '#E3F0F2' },
+  wire: { icon: 'zap', tint: '#F8EBDD' },
+  book: { icon: 'book-open', tint: '#FFF4D6' },
+  battery: { icon: 'battery-charging', tint: '#E3F2EC' },
+  box: { icon: 'box', tint: '#ECEFF1' },
+} satisfies Record<CategoryIcon, { icon: IconName; tint: string }>;
 
 /** Icon and tile colour for a category, from its `icon` key. */
 export function categoryLook(categories: Category[] | undefined, code: string): { icon: IconName; tint: string } {

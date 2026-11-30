@@ -10,7 +10,7 @@ import { Icon, type IconName } from './Icon'
 import { Button } from './ui'
 
 /**
- * White side menu with the five pages (icon and label; live counts for pending applications and open disputes),
+ * White side menu with the six pages (icon and label; live counts for pending applications and open disputes),
  * the signed-in admin and sign-out. Each page header ends with the language button (PageHead).
  */
 export function Layout() {
@@ -41,6 +41,7 @@ export function Layout() {
         <nav className="nav" aria-label={t('appAdmin')}>
           {link('/pickups', 'pin', t('navPickups'))}
           {link('/rates', 'chart', t('navRates'))}
+          {link('/items', 'package', t('navItems'))}
           {link('/collectors', 'userCheck', t('navCollectors'), counts?.pendingApplications)}
           {link('/disputes', 'alertCircle', t('navDisputes'), counts?.openDisputes, 'alert')}
           {link('/users', 'users', t('navUsers'))}
@@ -59,7 +60,7 @@ export function Layout() {
         </div>
       </aside>
       <main className="main">
-        <div className={`main-inner ${pathname.startsWith('/rates') ? 'narrow' : ''}`}>
+        <div className={`main-inner ${pathname.startsWith('/rates') || pathname.startsWith('/items') ? 'narrow' : ''}`}>
           {live ? null : (
             <div className="live-note" role="status">
               <Icon name="info" />

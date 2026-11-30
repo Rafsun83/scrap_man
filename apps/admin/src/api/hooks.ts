@@ -5,6 +5,8 @@ import type {
   AdminRates,
   AdminUserPage,
   Category,
+  CategoryInput,
+  CategoryUpdate,
   CollectorProfilePage,
   components,
   Pickup,
@@ -43,9 +45,46 @@ export const keys = {
   allUsers: ['admin', 'users'] as const,
 }
 
+/**
+ * Every category, removed ones too (isActive false), so old pickups still show their names. Lists to pick from
+ * filter on isActive. `categories.changed` refreshes it.
+ */
 export function useCategories() {
   const { api } = useSession()
-  return useQuery({ queryKey: keys.categories, queryFn: () => api.request<Category[]>('GET', '/categories', { auth: false }), staleTime: 3_600_000 })
+  return useQuery({
+    queryKey: keys.categories,
+    queryFn: () => api.request<Category[]>('GET', '/categories', { auth: false, query: { includeRemoved: 'true' } }),
+    staleTime: 3_600_000,
+  })
+}
+
+/** After adding or changing a category: the list and every date's A2 table. */
+function useRefreshCategories() {
+  const qc = useQueryClient()
+  return () => {
+    void qc.invalidateQueries({ queryKey: keys.categories })
+    void qc.invalidateQueries({ queryKey: keys.allRates })
+  }
+}
+
+export function useCreateCategory() {
+  const { api } = useSession()
+  const refresh = useRefreshCategories()
+  return useMutation({
+    mutationFn: (body: CategoryInput) => api.request<Category>('POST', '/admin/categories', { body }),
+    onSuccess: refresh,
+  })
+}
+
+/** Edits a category, or removes (isActive false) / restores (isActive true) it. */
+export function useUpdateCategory() {
+  const { api } = useSession()
+  const refresh = useRefreshCategories()
+  return useMutation({
+    mutationFn: ({ code, body }: { code: string; body: CategoryUpdate }) =>
+      api.request<Category>('PATCH', `/admin/categories/${encodeURIComponent(code)}`, { body }),
+    onSuccess: refresh,
+  })
 }
 
 export function useOverview() {

@@ -15,6 +15,11 @@ export function handleAdminEvent(qc: QueryClient, event: string, payload: unknow
     invalidate(keys.allRates) // every date's A2 table, e.g. in another admin's tab
     return
   }
+  if (event === 'categories.changed') {
+    invalidate(keys.categories) // names everywhere and the Scrap items page
+    invalidate(keys.allRates) // A2 lists active categories
+    return
+  }
   if (event === 'collector.applied' || event === 'collector.verification') {
     invalidate(keys.allCollectors)
     invalidate(keys.overview)

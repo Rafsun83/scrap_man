@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import type { Pickup } from '../api/types';
+import type { Category, Pickup } from '../api/types';
 import { LangProvider } from '../i18n/lang';
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
@@ -20,10 +20,10 @@ export async function renderScreen(ui: ReactElement, lang: 'bn' | 'en' = 'bn') {
   return { ...result, rerender: (next: ReactElement) => result.rerender(wrap(next, lang)) };
 }
 
-export const categories = [
-  { code: 'IRON', nameBn: 'লোহা', nameEn: 'Iron', pricingType: 'PER_KG' as const, icon: 'iron' },
-  { code: 'NEWSPAPER', nameBn: 'পুরোনো পত্রিকা', nameEn: 'Old newspaper', pricingType: 'PER_KG' as const, icon: 'newspaper' },
-  { code: 'ELECTRONICS', nameBn: 'ইলেকট্রনিক্স', nameEn: 'Electronics', pricingType: 'ON_INSPECTION' as const, icon: 'device' },
+export const categories: Category[] = [
+  { code: 'IRON', nameBn: 'লোহা', nameEn: 'Iron', pricingType: 'PER_KG', icon: 'iron', isActive: true },
+  { code: 'NEWSPAPER', nameBn: 'পুরোনো পত্রিকা', nameEn: 'Old newspaper', pricingType: 'PER_KG', icon: 'newspaper', isActive: true },
+  { code: 'ELECTRONICS', nameBn: 'ইলেকট্রনিক্স', nameEn: 'Electronics', pricingType: 'ON_INSPECTION', icon: 'device', isActive: true },
 ];
 
 /** A pickup in the given status with the fields the household screens read. */

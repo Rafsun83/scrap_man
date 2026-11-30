@@ -21,6 +21,13 @@ describe('admin live events', () => {
     expect(keysOf(spy)).toEqual(expect.arrayContaining(['["admin","disputes"]', '["admin","pickup","p2"]']))
   })
 
+  it('changed categories refresh the category list and every rates table', () => {
+    const qc = new QueryClient()
+    const spy = vi.spyOn(qc, 'invalidateQueries')
+    handleAdminEvent(qc, 'categories.changed', { code: 'IRON', at: '' })
+    expect(keysOf(spy)).toEqual(['["categories"]', '["admin","rates"]'])
+  })
+
   it('published rates refresh the rates table for every date', () => {
     const qc = new QueryClient()
     const spy = vi.spyOn(qc, 'invalidateQueries')

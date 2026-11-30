@@ -31,7 +31,7 @@ export function App({ loadRates }: { loadRates?: () => Promise<RateBoard> }) {
         <Promises />
         <HowItWorks />
         <Rates rates={state} onRetry={retry} />
-        <Items />
+        <Items rates={state} onRetry={retry} />
         <Green />
         <Safety />
         <Collectors />

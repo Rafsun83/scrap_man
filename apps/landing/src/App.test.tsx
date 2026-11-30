@@ -7,9 +7,10 @@ import type { RateBoard } from './lib/rates'
 const board: RateBoard = {
   effectiveDate: '2026-11-20',
   rows: [
-    { code: 'IRON', nameBn: 'লোহা', nameEn: 'Iron', ratePerKg: 50, onInspection: false, changeFromYesterday: 2 },
-    { code: 'CARTON', nameBn: 'কার্টন', nameEn: 'Carton', ratePerKg: 18, onInspection: false, changeFromYesterday: 0 },
-    { code: 'ELECTRONICS', nameBn: 'ইলেকট্রনিক্স', nameEn: 'Electronics', ratePerKg: null, onInspection: true, changeFromYesterday: null },
+    { code: 'IRON', nameBn: 'লোহা', nameEn: 'Iron', hintBn: 'পুরোনো রড, গ্রিল', hintEn: 'Old rods, grilles', icon: 'iron', ratePerKg: 50, onInspection: false, changeFromYesterday: 2 },
+    { code: 'CARTON', nameBn: 'কার্টন', nameEn: 'Carton', hintBn: null, hintEn: null, icon: 'carton', ratePerKg: 18, onInspection: false, changeFromYesterday: 0 },
+    { code: 'COPPER_WIRE', nameBn: 'তামার তার', nameEn: 'Copper wire', hintBn: null, hintEn: 'Old electric wire', icon: 'wire', ratePerKg: 600, onInspection: false, changeFromYesterday: null },
+    { code: 'ELECTRONICS', nameBn: 'ইলেকট্রনিক্স', nameEn: 'Electronics', hintBn: null, hintEn: null, icon: 'device', ratePerKg: null, onInspection: true, changeFromYesterday: null },
   ],
 }
 
@@ -57,8 +58,20 @@ describe('landing page', () => {
   it('offers a retry when the rates fail to load', async () => {
     const load = vi.fn<() => Promise<RateBoard>>().mockRejectedValueOnce(new Error('down')).mockResolvedValue(board)
     renderApp(load, 'en')
-    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+    // The rate board and the "what we buy" list both offer a retry; either loads both again.
+    const retries = await screen.findAllByRole('button', { name: 'Try again' })
+    expect(retries).toHaveLength(2)
+    fireEvent.click(retries[1])
     expect((await screen.findAllByText('৳50')).length).toBe(2)
     expect(load).toHaveBeenCalledTimes(2)
+  })
+
+  it('lists what we buy from the API, with hints, including items an admin added', async () => {
+    renderApp(async () => board, 'en')
+    const list = (await screen.findByRole('heading', { level: 3, name: 'Copper wire' })).closest('ul') as HTMLElement
+    const names = Array.from(list.querySelectorAll('h3')).map((h) => h.textContent)
+    expect(names).toEqual(['Iron', 'Carton', 'Copper wire', 'Electronics'])
+    expect(screen.getByText('Old rods, grilles')).toBeTruthy()
+    expect(screen.getByText('Old electric wire')).toBeTruthy()
   })
 })

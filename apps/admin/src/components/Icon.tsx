@@ -1,3 +1,5 @@
+import { CATEGORY_ICON_PATHS, type CategoryIcon } from '@bw/shared'
+
 /** Line icons from the version 1 admin designs (24 px grid, drawn with the current text colour). */
 const PATHS = {
   pin: <><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="9" r="2.5" /></>,
@@ -20,6 +22,10 @@ const PATHS = {
   checkCircle: <><circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.5 2.5L16 9.5" /></>,
   camera: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
   send: <path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" />,
+  package: <><path d="M3 8l9-4 9 4v9l-9 4-9-4V8z" /><path d="M3 8l9 4 9-4M12 12v9" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  pencil: <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />,
+  trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
 } as const
 
 export type IconName = keyof typeof PATHS
@@ -29,5 +35,17 @@ export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="icon">
       {PATHS[name]}
     </svg>
+  )
+}
+
+/** A scrap category's icon (the shared set every app can draw), on a soft tile. */
+export function CategoryIconTile({ icon, size = 40 }: { icon: string | undefined; size?: number }) {
+  const d = CATEGORY_ICON_PATHS[(icon ?? 'box') as CategoryIcon] ?? CATEGORY_ICON_PATHS.box
+  return (
+    <span className="item-tile" style={{ width: size, height: size }} aria-hidden="true">
+      <svg width={size / 2} height={size / 2} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="icon">
+        <path d={d} />
+      </svg>
+    </span>
   )
 }

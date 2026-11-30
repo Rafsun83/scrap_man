@@ -34,8 +34,38 @@ export class CatalogRepository {
     @InjectDataSource() private readonly db: DataSource,
   ) {}
 
-  activeCategories(): Promise<CategoryEntity[]> {
-    return this.categories.find({ where: { isActive: true }, order: { sortOrder: 'ASC' } });
+  /** Categories in display order; removed ones too when `includeRemoved`. */
+  listCategories(includeRemoved: boolean): Promise<CategoryEntity[]> {
+    return this.categories.find({
+      where: includeRemoved ? {} : { isActive: true },
+      order: { sortOrder: 'ASC', code: 'ASC' },
+    });
+  }
+
+  findByCode(code: string): Promise<CategoryEntity | null> {
+    return this.categories.findOneBy({ code });
+  }
+
+  countActive(): Promise<number> {
+    return this.categories.countBy({ isActive: true });
+  }
+
+  /** Inserts a category after every existing one in display order. Null if the code is already taken. */
+  async insertLast(input: Omit<CategoryEntity, 'id' | 'isActive' | 'sortOrder'>): Promise<CategoryEntity | null> {
+    const inserted = await rows<{ id: string }>(
+      this.db,
+      `INSERT INTO categories (code, name_bn, name_en, hint_bn, hint_en, pricing_type, icon, sort_order)
+       SELECT $1, $2, $3, $4, $5, $6, $7, COALESCE(MAX(sort_order) + 1, 0) FROM categories
+       ON CONFLICT (code) DO NOTHING
+       RETURNING id`,
+      [input.code, input.nameBn, input.nameEn, input.hintBn, input.hintEn, input.pricingType, input.icon],
+    );
+    return inserted.length ? this.categories.findOneBy({ id: inserted[0].id }) : null;
+  }
+
+  /** Saves changed names, hints, icon or active flag. */
+  saveCategory(category: CategoryEntity): Promise<CategoryEntity> {
+    return this.categories.save(category);
   }
 
   findByCodes(codes: string[]): Promise<CategoryEntity[]> {

@@ -49,6 +49,7 @@ export function WeighView({
   // Items found at the door: any category not on the list yet that can be priced today.
   const addable = (categories ?? []).flatMap((c) =>
     c.code &&
+    c.isActive !== false &&
     !lines.some((l) => l.categoryCode === c.code) &&
     (c.pricingType === 'ON_INSPECTION' || todayRates?.some((r) => r.categoryCode === c.code && r.ratePerKg != null))
       ? [c.code]

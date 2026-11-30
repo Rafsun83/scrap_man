@@ -20,7 +20,8 @@ export function rateRows(
   onInspectionLabel: string,
 ): RateRow[] {
   if (!categories) return [];
-  return categories.map((c) => {
+  // Removed categories stay in the list for names in history; they are not for sale.
+  return categories.filter((c) => c.isActive !== false).map((c) => {
     const rate = rates?.find((r) => r.categoryCode === c.code);
     const onInspection = c.pricingType === 'ON_INSPECTION';
     const ratePerKg = rate?.ratePerKg ?? null;

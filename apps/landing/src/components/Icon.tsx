@@ -1,3 +1,5 @@
+import { CATEGORY_ICON_PATHS } from '@bw/shared'
+
 /** Line icons (24 x 24, 2 px stroke, currentColor). Decorative: the text next to them says what they mean. */
 const paths = {
   scale: 'M12 3v18M5 21h14M4 7h16M7 7l-3 7a3 3 0 0 0 6 0L7 7Zm10 0-3 7a3 3 0 0 0 6 0l-3-7Z',
@@ -35,13 +37,8 @@ const paths = {
   factory: 'M3 21V10l6 4v-4l6 4V5h4v16H3ZM7 17h2M12 17h2',
   sparkle: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6',
   heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z',
-  // Scrap categories (icon names from the seed data).
-  iron: 'M4 7h16M4 12h16M4 17h16M7 4v16M17 4v16',
-  newspaper: 'M4 5h13v14H6a2 2 0 0 1-2-2V5ZM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4',
-  bottle: 'M10 2h4v3l2 3v12a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-3V2ZM8 12h8',
-  carton: 'M3 8l9-4 9 4v9l-9 4-9-4V8ZM3 8l9 4 9-4M12 12v9',
-  can: 'M7 5c0-1.1 2.2-2 5-2s5 .9 5 2v14c0 1.1-2.2 2-5 2s-5-.9-5-2V5ZM7 5c0 1.1 2.2 2 5 2s5-.9 5-2M7 9h10',
-  device: 'M3 5h18v11H3zM8 20h8M12 16v4',
+  // Scrap category icons, shared with the admin panel (Category.icon).
+  ...CATEGORY_ICON_PATHS,
 } as const
 
 export type IconName = keyof typeof paths

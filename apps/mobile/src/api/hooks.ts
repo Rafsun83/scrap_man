@@ -57,11 +57,16 @@ export function useIdempotencyKey() {
   };
 }
 
+/**
+ * Every category, removed ones too (isActive false), so old pickups, ledgers and notifications keep their names.
+ * Lists people pick from (rate board, sell items, items found at the door) show only active ones.
+ * `categories.changed` refreshes it.
+ */
 export function useCategories() {
   const { api } = useSession();
   return useQuery({
     queryKey: keys.categories,
-    queryFn: () => api.request<Category[]>('GET', '/categories', { auth: false }),
+    queryFn: () => api.request<Category[]>('GET', '/categories', { auth: false, query: { includeRemoved: 'true' } }),
     staleTime: 60 * 60 * 1000,
   });
 }

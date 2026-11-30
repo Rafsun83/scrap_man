@@ -52,6 +52,7 @@ These rules do not apply to the React app in `apps/web/`.
 - Roles: HOUSEHOLD, COLLECTOR, ADMIN. A phone number keeps the role it signed up with. Collectors give a selfie and NID number; an admin approves them. NID card verification comes later.
 - Launch area: all of Dhaka. Revenue model: on hold; v1 charges no commission.
 - Rates: admins publish a per-kg rate per category each day. Electronics are priced on inspection (no daily rate).
+- Categories (scrap items): admins add, edit, remove and restore them on the admin Scrap items page (`POST`/`PATCH /admin/categories`); every app reads `GET /categories` and never hard-codes the list. The code (made from the English name) and pricing type are fixed once added. Removing only hides an item: pickups that already list it keep it. Icons come from the shared set `CATEGORY_ICONS` in `@bw/shared`.
 - Minimum request: 2 kg estimated, unless it includes electronics.
 - Matching: a new request goes to online, approved collectors within 1 km; if nobody accepts in 5 minutes, the radius widens to 3 km. A request nobody accepts expires at the end of its booked slot (MORNING 9-12, MIDDAY 12-3, AFTERNOON 3-6, Dhaka time).
 - First accept wins: one atomic update where status is still REQUESTED; others get ALREADY_TAKEN.
@@ -81,7 +82,7 @@ These rules do not apply to the React app in `apps/web/`.
 | DISPUTED -> CANCELLED | Admin | `POST /admin/disputes/{id}/resolve` outcome CANCEL |
 | CONFIRMED -> COMPLETED | Collector | `POST /pickups/{id}/payment` (TrxID required for BKASH and NAGAD) |
 
-Any other change is refused with INVALID_STATE. Live events (Socket.IO): `request.created`, `request.taken`, `pickup.accepted`, `collector.location`, `pickup.arrived`, `pickup.weighed`, `pickup.confirmed`, `pickup.disputed`, `pickup.paid`, `pickup.cancelled`, `request.expired`, `pickup.released`, `pickup.code_locked` (admins), `dispute.opened`, `dispute.resolved`, `collector.verification`, `collector.applied` (admins), `ops.alert` (admins), `rates.published` (everyone connected). The same pickup events also go out as push notifications to whoever they are news for (`src/modules/push`). Payloads and recipients: `SocketEvents` and `Event*` in `docs/version-0/openapi.yaml`.
+Any other change is refused with INVALID_STATE. Live events (Socket.IO): `request.created`, `request.taken`, `pickup.accepted`, `collector.location`, `pickup.arrived`, `pickup.weighed`, `pickup.confirmed`, `pickup.disputed`, `pickup.paid`, `pickup.cancelled`, `request.expired`, `pickup.released`, `pickup.code_locked` (admins), `dispute.opened`, `dispute.resolved`, `collector.verification`, `collector.applied` (admins), `ops.alert` (admins), `rates.published` (everyone connected), `categories.changed` (everyone connected). The same pickup events also go out as push notifications to whoever they are news for (`src/modules/push`). Payloads and recipients: `SocketEvents` and `Event*` in `docs/version-0/openapi.yaml`.
 
 ## Milestones
 

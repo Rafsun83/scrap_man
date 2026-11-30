@@ -1,4 +1,4 @@
-import { localDigits, type Category, type Lang, type Rate } from '@bw/shared'
+import { localDigits, type Category, type CategoryIcon, type Lang, type Rate } from '@bw/shared'
 
 /** The body of `GET /rates/today`. */
 export type TodayRates = { effectiveDate?: string | null; publishedAt?: string | null; rates?: Rate[] }
@@ -7,6 +7,10 @@ export type RateRow = {
   code: string
   nameBn: string
   nameEn: string
+  /** What counts, e.g. "Old rods, grilles, tin sheets"; null if the admin left it blank. */
+  hintBn: string | null
+  hintEn: string | null
+  icon: CategoryIcon
   /** null: priced on inspection (electronics) or never priced. */
   ratePerKg: number | null
   onInspection: boolean
@@ -15,7 +19,10 @@ export type RateRow = {
 
 export type RateBoard = { effectiveDate: string | null; rows: RateRow[] }
 
-/** Joins categories (display order) with today's rates. Categories without a rate stay in the list. */
+/**
+ * Joins categories (display order) with today's rates. Categories without a rate stay in the list. `GET /categories`
+ * returns only items on sale, so the board and the "what we buy" list follow the admin panel.
+ */
 export function buildRateBoard(categories: Category[], today: TodayRates): RateBoard {
   const byCode = new Map((today.rates ?? []).map((r) => [r.categoryCode, r]))
   const rows = categories.flatMap((c): RateRow[] => {
@@ -26,6 +33,9 @@ export function buildRateBoard(categories: Category[], today: TodayRates): RateB
         code: c.code,
         nameBn: c.nameBn ?? c.code,
         nameEn: c.nameEn ?? c.code,
+        hintBn: c.hintBn ?? null,
+        hintEn: c.hintEn ?? null,
+        icon: c.icon ?? 'box',
         ratePerKg: rate?.ratePerKg ?? null,
         onInspection: c.pricingType === 'ON_INSPECTION',
         changeFromYesterday: rate?.changeFromYesterday ?? null,

@@ -12,6 +12,7 @@ import { PUSH_SENDER } from '../src/modules/push/services/push.service.js';
 import type { PushMessage, PushSender } from '../src/modules/push/types/push-sender.type.js';
 import { PHOTO_STORAGE } from '../src/modules/storage/storage.module.js';
 import type { PhotoStorage } from '../src/modules/storage/types/photo-storage.type.js';
+import { restoreSeedCategories } from './seed-categories.js';
 
 /** Catches outgoing SMS so tests can read the OTP. */
 export class FakeSms implements SmsSender {
@@ -96,6 +97,7 @@ export async function resetData(ctx: TestContext): Promise<void> {
     `TRUNCATE status_events, ratings, disputes, payments, pickup_photos, weigh_lines, pickup_items,
               pickups, daily_rates, notification_reads, push_devices, collector_profiles, collector_selfies, addresses, users RESTART IDENTITY CASCADE`,
   );
+  await restoreSeedCategories(ctx.db);
   await ctx.redis.flushdb();
   ctx.sms.codes.clear();
   ctx.sms.sent.length = 0;

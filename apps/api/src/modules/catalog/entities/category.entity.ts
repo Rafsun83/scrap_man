@@ -15,6 +15,12 @@ export class CategoryEntity {
   @Column({ name: 'name_en', type: 'varchar', length: 60, nullable: false })
   nameEn: string;
 
+  @Column({ name: 'hint_bn', type: 'varchar', length: 120, nullable: true })
+  hintBn: string | null;
+
+  @Column({ name: 'hint_en', type: 'varchar', length: 120, nullable: true })
+  hintEn: string | null;
+
   @Column({ name: 'pricing_type', type: 'enum', enumName: 'pricing_type', enum: PRICING_TYPES, nullable: false })
   pricingType: PricingType;
 

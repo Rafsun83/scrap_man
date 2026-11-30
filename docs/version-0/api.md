@@ -114,10 +114,12 @@ Other paths: the collector can [release](#post-pickupspickupidrelease) before ar
 | `POST` | [`/auth/otp/verify`](#post-authotpverify) | Public | Checks the code and signs in | M1 |
 | `POST` | [`/auth/refresh`](#post-authrefresh) | Public (refresh token) | Swaps a refresh token for a new access and refresh token pair | M1 |
 | `POST` | [`/auth/logout`](#post-authlogout) | Public (refresh token) | Ends a session by revoking its refresh token | M1 |
-| `GET` | [`/categories`](#get-categories) | Public | The active scrap categories in display order, with Bangla and English names | M1 |
+| `GET` | [`/categories`](#get-categories) | Public | The active scrap categories in display order, with Bangla and English names and hints; `includeRemoved=true` adds removed ones | M1 |
 | `GET` | [`/rates/today`](#get-ratestoday) | Public | Today's per-kg rate for every category and the change from the previous published rate (home screen rate board) | M1 |
 | `GET` | [`/admin/rates`](#get-adminrates) | Admin | One date's rates next to the previous rate (A2) | M5 |
 | `PUT` | [`/admin/rates`](#put-adminrates) | Admin | Publishes, or corrects, the per-kg rates for today or a later date | M1 |
+| `POST` | [`/admin/categories`](#post-admincategories) | Admin | Adds a scrap category (code made from the English name) | V1 |
+| `PATCH` | [`/admin/categories/{code}`](#patch-admincategoriescode) | Admin | Edits a category's names, hints or icon, or removes / restores it | V1 |
 | `GET` | [`/me`](#get-me) | Any signed-in user | The signed-in user | M1 |
 | `PATCH` | [`/me`](#patch-me) | Any signed-in user | Changes the name or the app language (`BN` or `EN`) | M1 |
 | `GET` | [`/me/addresses`](#get-meaddresses) | Household | Saved addresses, default first | M1 |
@@ -383,10 +385,13 @@ POST /api/v1/auth/logout
 
 ### GET /categories
 
-The active scrap categories in display order, with Bangla and English names.
+The active scrap categories in display order, with Bangla and English names and a short "what counts" hint.
 
-**Who:** Public · **Since:** M1
+**Who:** Public · **Since:** M1 (hints, `isActive` and `includeRemoved` since V1)
 
+- Admins add, edit, remove and restore categories ([`POST /admin/categories`](#post-admincategories), [`PATCH /admin/categories/{code}`](#patch-admincategoriescode)); apps refetch on `categories.changed`.
+- `includeRemoved=true` also returns removed categories (`isActive: false`), so old pickups, ledgers and notifications can still show their names. Lists people pick from show only active ones.
+- `icon` is one of the shared keys in `CATEGORY_ICONS` (`@bw/shared`): `iron`, `newspaper`, `bottle`, `carton`, `can`, `device`, `glass`, `wire`, `book`, `battery`, `box`.
 - `ON_INSPECTION` categories (electronics) have no daily rate; the collector quotes an amount at the door.
 
 **Request**
@@ -405,43 +410,61 @@ GET /api/v1/categories
     "code": "IRON",
     "nameBn": "লোহা",
     "nameEn": "Iron",
+    "hintBn": "পুরোনো রড, গ্রিল, টিন, ভাঙা আসবাব",
+    "hintEn": "Old rods, grilles, tin sheets, broken furniture",
     "pricingType": "PER_KG",
-    "icon": "iron"
+    "icon": "iron",
+    "isActive": true
   },
   {
     "code": "NEWSPAPER",
     "nameBn": "পুরোনো পত্রিকা",
     "nameEn": "Old newspaper",
+    "hintBn": "পত্রিকা, খাতা, বই, কাগজ",
+    "hintEn": "Newspapers, exercise books, books, paper",
     "pricingType": "PER_KG",
-    "icon": "newspaper"
+    "icon": "newspaper",
+    "isActive": true
   },
   {
     "code": "PLASTIC",
     "nameBn": "প্লাস্টিক",
     "nameEn": "Plastic",
+    "hintBn": "বোতল, বালতি, কন্টেইনার",
+    "hintEn": "Bottles, buckets, containers",
     "pricingType": "PER_KG",
-    "icon": "bottle"
+    "icon": "bottle",
+    "isActive": true
   },
   {
     "code": "CARTON",
     "nameBn": "কার্টন",
     "nameEn": "Carton",
+    "hintBn": "বাক্স, প্যাকেটের কার্ডবোর্ড",
+    "hintEn": "Boxes and packaging cardboard",
     "pricingType": "PER_KG",
-    "icon": "carton"
+    "icon": "carton",
+    "isActive": true
   },
   {
     "code": "ALUMINIUM",
     "nameBn": "অ্যালুমিনিয়াম",
     "nameEn": "Aluminium",
+    "hintBn": "হাঁড়ি-পাতিল, ক্যান, জানালার ফ্রেম",
+    "hintEn": "Pots and pans, cans, window frames",
     "pricingType": "PER_KG",
-    "icon": "can"
+    "icon": "can",
+    "isActive": true
   },
   {
     "code": "ELECTRONICS",
     "nameBn": "ইলেকট্রনিক্স",
     "nameEn": "Electronics",
+    "hintBn": "পুরোনো ফোন, টিভি, ফ্যান; দেখে দাম ঠিক হয়",
+    "hintEn": "Old phones, TVs, fans; priced on inspection",
     "pricingType": "ON_INSPECTION",
-    "icon": "device"
+    "icon": "device",
+    "isActive": true
   }
 ]
 ```
@@ -567,7 +590,7 @@ Publishes, or corrects, the per-kg rates for today or a later date.
 
 **Who:** Admin · **Since:** M1
 
-- Past dates, unknown categories, duplicates and electronics are refused.
+- Past dates, unknown or removed categories, duplicates and electronics are refused.
 - Pickups already accepted keep the rate copied at accept.
 
 **Request**
@@ -645,6 +668,106 @@ Authorization: Bearer <accessToken>
 ```
 
 </details>
+
+### POST /admin/categories
+
+Adds a scrap category. It goes last in display order and shows in both apps and on the landing page at once.
+
+**Who:** Admin · **Since:** V1
+
+- The code is made from `nameEn` (upper case, words joined by `_`) and never changes; neither does `pricingType`.
+- A `PER_KG` category can be requested once its first rate is published ([`PUT /admin/rates`](#put-adminrates)).
+- Blank hints are stored as `null`. Sends `categories.changed` to every connected user.
+
+**Request**
+
+```http
+POST /api/v1/admin/categories
+Authorization: Bearer <accessToken>
+```
+
+```json
+{
+  "nameBn": "তামার তার",
+  "nameEn": "Copper wire",
+  "hintBn": "বিদ্যুতের পুরোনো তার",
+  "hintEn": "Old electric wire",
+  "pricingType": "PER_KG",
+  "icon": "wire"
+}
+```
+
+**Response**
+
+`201`
+
+```json
+{
+  "code": "COPPER_WIRE",
+  "nameBn": "তামার তার",
+  "nameEn": "Copper wire",
+  "hintBn": "বিদ্যুতের পুরোনো তার",
+  "hintEn": "Old electric wire",
+  "pricingType": "PER_KG",
+  "icon": "wire",
+  "isActive": true
+}
+```
+
+**Errors**
+
+| Code | HTTP | When |
+| --- | --- | --- |
+| `VALIDATION_ERROR` | 400 | Missing or too long name, unknown icon or pricing type, an English name with no English letter or digit (`details.field` is `nameEn`), or a code already taken (`details.existingCode`, `details.existingIsActive`; restore a removed one instead) |
+| `FORBIDDEN` | 403 | Not an admin |
+
+<details><summary>Example: the code belongs to a removed category</summary>
+
+```json
+{
+  "code": "VALIDATION_ERROR",
+  "message": "Plastic (PLASTIC) was removed earlier. Restore it instead of adding it again.",
+  "details": { "field": "nameEn", "existingCode": "PLASTIC", "existingIsActive": false }
+}
+```
+
+</details>
+
+### PATCH /admin/categories/{code}
+
+Edits a category's names, hints or icon, or removes or restores it.
+
+**Who:** Admin · **Since:** V1
+
+- Send any of `nameBn`, `nameEn`, `hintBn`, `hintEn`, `icon`, `isActive`. The code and pricing type cannot change.
+- `isActive: false` removes the category: it leaves the household's item list, the rate board, `GET /rates/today` and A2, and can no longer be requested, added at the door or given a rate. Pickups that already list it keep it (locked rate, weighing, history). Nothing is deleted.
+- `isActive: true` restores it, keeping its place in display order.
+- Sends `categories.changed` to every connected user.
+
+**Request**
+
+```http
+PATCH /api/v1/admin/categories/NEWSPAPER
+Authorization: Bearer <accessToken>
+```
+
+```json
+{
+  "isActive": false
+}
+```
+
+**Response**
+
+`200` with the category after the change (same shape as `GET /categories`, here with `"isActive": false`).
+
+**Errors**
+
+| Code | HTTP | When |
+| --- | --- | --- |
+| `VALIDATION_ERROR` | 400 | Empty body, a field that cannot change (`code`, `pricingType`), an unknown icon, or removing the last active category |
+| `FORBIDDEN` | 403 | Not an admin |
+| `NOT_FOUND` | 404 | No category with this code |
 
 ## Profile and addresses
 
@@ -3903,6 +4026,7 @@ Each user receives only their own events; admins receive every pickup event. Del
 | `collector.verification` | The collector, and admins | An admin approved or rejected the application (since M4) |
 | `collector.applied` | Admins only | A collector submitted or resubmitted an application (since M5; A3 badge) |
 | `ops.alert` | Admins only | A new ops alert (an `OpsAlert`; since M6) |
+| `categories.changed` | Everyone connected | An admin added, edited, removed or restored a category: `{"code": "COPPER_WIRE", "at": "…"}`. Refetch `GET /categories` and `GET /rates/today` (since V1) |
 
 Every `pickup.*` event except `pickup.code_locked`, plus `request.expired`, has this one small shape; refetch the pickup for detail:
 

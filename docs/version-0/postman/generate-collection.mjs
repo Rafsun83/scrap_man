@@ -196,6 +196,21 @@ const collection = {
           },
           description: 'Admin only. Publishes (or corrects) the per-kg rates for today or a later date. ELECTRONICS is priced on inspection and takes no rate.',
         }),
+        req('List categories with removed ones', 'GET', 'categories', {
+          query: [{ key: 'includeRemoved', value: 'true' }],
+          description: 'Public. Every category, removed ones with isActive false, for names in history.',
+        }),
+        req('Add a category (admin)', 'POST', 'admin/categories', {
+          auth: A,
+          status: 201,
+          body: { nameBn: 'তামার তার', nameEn: 'Copper wire', hintBn: 'বিদ্যুতের পুরোনো তার', hintEn: 'Old electric wire', pricingType: 'PER_KG', icon: 'wire' },
+          description: 'Admin only. The code (COPPER_WIRE) is made from nameEn. A second run answers 400 with details.existingCode. Sends categories.changed.',
+        }),
+        req('Remove a category (admin)', 'PATCH', 'admin/categories/COPPER_WIRE', {
+          auth: A,
+          body: { isActive: false },
+          description: 'Admin only. Hides it from lists, rates and new requests; existing pickups keep it. Send isActive true to restore; nameBn, nameEn, hintBn, hintEn and icon can change too.',
+        }),
       ],
     },
     {
