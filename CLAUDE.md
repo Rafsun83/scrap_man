@@ -8,6 +8,7 @@ Households in Dhaka sell scrap (iron, old newspaper, plastic, carton, aluminium,
 - `apps/mobile`: Expo SDK 58, React Native 0.88. One app, two roles.
 - `apps/admin`: React 19 + Vite 8. English UI with a Bangla toggle.
 - `apps/landing`: public landing page, React 19 + Vite 8 (no router or query library). Bangla first with an English toggle; reads only the public `GET /categories` and `GET /rates/today`. Strings in `@bw/shared` `landing-i18n.ts`; sections in `src/sections/`, shared pieces in `src/components/`, styles split in `src/styles/`.
+- `apps/recycle-rider` (`@recycle-rider/landing`): landing page for RecycleRider, a separate product. React 19 + Vite 8, English only. Must not import `@bw/shared` or any other app, and calls no BhangariWala API. See its `README.md`.
 - `packages/shared` (`@bw/shared`): brand tokens, Bangla/English strings, enums, matching constants, and API types generated from `docs/version-0/openapi.yaml`.
 - `docs/version-0/openapi.yaml`: the API contract (OpenAPI 3.1). Source of truth for endpoints, shapes and error codes.
 - `docs/README.md`: how the docs are versioned. Everything decided and built so far is in `docs/version-0/` (`docs/version-0/README.md` lists each document, its claude.ai link and the local copy to read; the links need Rafsun's sign-in, so use the copies). A new round of work (for example a design refresh) gets its own `docs/version-<n>/`; see `docs/README.md`.

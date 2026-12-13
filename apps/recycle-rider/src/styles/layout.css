@@ -1,0 +1,26 @@
+.container { max-width: var(--page); margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+.section { padding-top: 88px; padding-bottom: 88px; }
+
+.section-title { font-size: 40px; line-height: 1.2; font-weight: 700; color: var(--forest); }
+.section-lead { margin-top: 10px; font-size: 18px; color: var(--muted); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+  padding: 13px 28px; border-radius: 999px; border: 0; font: inherit; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--forest); color: #fff; }
+.btn-primary:hover { background: #0a4a2f; color: #fff; }
+.btn-outline { background: var(--surface); color: var(--forest); border: 2px solid var(--forest); }
+.btn-outline:hover { background: var(--mint); color: var(--forest); }
+.btn-sun { background: var(--sun); color: var(--forest-deep); font-weight: 700; }
+.btn-sun:hover { background: #ffd666; color: var(--forest-deep); }
+.btn[disabled] { opacity: 0.7; cursor: progress; }
+
+@media (max-width: 640px) {
+  :root { --gutter: 20px; --header-h: 68px; }
+  .section { padding-top: 64px; padding-bottom: 64px; }
+  .section-title { font-size: 32px; }
+}

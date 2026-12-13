@@ -1,0 +1,43 @@
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 8px); }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--ground);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+img { max-width: 100%; height: auto; }
+a { color: var(--leaf); transition: color 0.2s var(--ease); }
+a:hover { color: var(--forest); }
+input:focus, a:focus-visible, button:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+[lang='bn'] { font-family: var(--font-bangla-body); }
+
+.skip-link {
+  position: absolute; left: 12px; top: -60px; z-index: 10; padding: 10px 16px;
+  background: var(--surface); color: var(--forest); border-radius: 8px; font-weight: 600;
+}
+.skip-link:focus { top: 12px; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Sections fade up as they come into view. `useReveal` adds `reveal-ready` to <html> only when the browser can
+   watch scrolling and the visitor has not asked for less motion, so without it everything simply shows. */
+.reveal-ready .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+.reveal-ready .reveal.in { opacity: 1; transform: none; }
+.reveal-ready .reveal.d1 { transition-delay: 0.08s; }
+.reveal-ready .reveal.d2 { transition-delay: 0.16s; }
+.reveal-ready .reveal.d3 { transition-delay: 0.24s; }
+.reveal-ready .reveal.d4 { transition-delay: 0.32s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
