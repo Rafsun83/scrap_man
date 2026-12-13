@@ -30,13 +30,16 @@ The contact field takes a Bangladeshi mobile number (`01[3-9]` + 8 digits, `+880
 | Path | What it holds |
 | --- | --- |
 | `src/App.tsx` | Section order |
-| `src/sections/` | Header, Hero (with the example journey card), HowItWorks, Collect, BhangariMama, Partners, Mission, Waitlist, Footer |
+| `src/sections/` | Header, Hero (with the example journey card), HowItWorks, Collect, Product (coming soon), Partners, Mission, Waitlist, Footer |
 | `src/components/` | `Logo` (`public/logo.png`), `Icon` (the design's line icons) |
 | `src/lib/` | `config.ts` (settings above), `waitlist.ts` (checking and sending the form) |
 | `src/styles/` | `tokens.css` (colours, fonts), `base.css`, `layout.css` (container, buttons, section titles), `sections.css` |
 
 ## Differences from the design
 
-- The app preview in the BhangariMama section shows grey bars where the design had `[RATE]` placeholders; no real
-  rates are published yet.
+- **The product section is a "coming soon" teaser.** The product's name stays secret until launch, so the section
+  (`src/sections/Product.tsx`) is drawn blurred with a "coming soon" card on top, and the name appears nowhere in
+  the built site: the blurred layer uses stand-in words (blur hides text from the eye, not from the page source or
+  a screen reader), and the nav, footer and partner copy say "Our product" / "rider". At launch, put the design's
+  section back in `Product.tsx`. The app preview there shows grey bars where the design had `[RATE]`.
 - The design's `[EMAIL]`, `[PHONE]` and the generic LinkedIn/Facebook links are settings instead (above).

@@ -1,14 +1,14 @@
 /* RecycleRider colours and type, taken from the design canvas. */
 :root {
   --forest: #0e5b3a;      /* headings, primary buttons, footer */
-  --forest-deep: #0f5a3a; /* BhangariMama band */
+  --forest-deep: #0f5a3a; /* product band */
   --phone: #08331f;       /* app preview frame */
   --leaf: #2d7a2b;        /* links, small labels, icons */
   --green: #3fa535;       /* step rings, done dots */
   --lime: #8dd14f;        /* hills, focus ring */
   --mint: #e3f4d6;        /* mission band, "Now" chip */
   --sky: #e6f2f4;         /* header and hero */
-  --sun: #ffc83d;         /* BhangariMama accent */
+  --sun: #ffc83d;         /* product accent, "coming soon" */
   --sun-text: #b5e38a;    /* light labels on the dark band */
   --on-dark: #e3f0e8;
   --on-dark-muted: #b9d3c4;

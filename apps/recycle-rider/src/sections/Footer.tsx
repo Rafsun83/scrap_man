@@ -23,7 +23,7 @@ export function Footer({ config }: { config: SiteConfig }) {
           <h3 id="footer-company">Company</h3>
           <ul>
             <li><a href="#how">How it works</a></li>
-            <li><a href="#mama">BhangariMama</a></li>
+            <li><a href="#product">Our product</a></li>
             <li><a href="#partners">Partners</a></li>
           </ul>
         </nav>
@@ -54,7 +54,7 @@ export function Footer({ config }: { config: SiteConfig }) {
           </div>
         )}
         <p className="footer-legal">
-          © {new Date().getFullYear()} RecycleRider. BhangariMama is a RecycleRider product.
+          © {new Date().getFullYear()} RecycleRider. All rights reserved.
         </p>
       </div>
     </footer>

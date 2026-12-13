@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from './App'
+import { HINTS } from './sections/Product'
 import type { SiteConfig } from './lib/config'
 
 const bare: SiteConfig = { waitlistUrl: null, contactEmail: null, contactPhone: null, linkedinUrl: null, facebookUrl: null }
@@ -13,7 +14,7 @@ describe('RecycleRider landing page', () => {
       'The journey of a newspaper bundle',
       'How it works',
       'What we collect',
-      'ঘরে বসেই ভাঙ্গারি বিক্রি করুন',
+      'Our first product is almost here',
       'Who we work with',
       'Be first when we reach your area',
     ]) {
@@ -32,6 +33,16 @@ describe('RecycleRider landing page', () => {
     // Following a link closes it again.
     fireEvent.click(screen.getAllByRole('link', { name: 'What we collect' })[0])
     expect(screen.getByRole('button', { name: 'Menu' }).getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('reveals the product hints one at a time, then points to the waitlist', () => {
+    render(<App config={bare} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Get a hint' }))
+    expect(screen.getByText(HINTS[0])).toBeTruthy()
+    for (let i = 1; i < HINTS.length; i++) fireEvent.click(screen.getByRole('button', { name: 'Another hint' }))
+    expect(screen.getByText(HINTS[HINTS.length - 1])).toBeTruthy()
+    expect(screen.getByText(/Join the waitlist to hear the name first/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Another hint' })).toBeNull()
   })
 
   it('hides contact details and social links that are not configured', () => {

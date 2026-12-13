@@ -8,7 +8,7 @@ const PARTNERS = [
   {
     key: 'collectors',
     title: 'Collectors',
-    text: 'Join as a Mama. Get pickup requests from homes near you instead of walking the streets calling out.',
+    text: 'Join as a rider. Get pickup requests from homes near you instead of walking the streets calling out.',
     link: { href: '#waitlist', label: 'Become a collector' },
   },
   {

@@ -1,12 +1,12 @@
 import { useReveal } from './hooks/useReveal'
 import { readConfig, type SiteConfig } from './lib/config'
-import { BhangariMama } from './sections/BhangariMama'
 import { Collect } from './sections/Collect'
 import { Footer } from './sections/Footer'
 import { Header } from './sections/Header'
 import { Hero } from './sections/Hero'
 import { HowItWorks } from './sections/HowItWorks'
 import { Mission } from './sections/Mission'
+import { Product } from './sections/Product'
 import { Partners } from './sections/Partners'
 import { Waitlist } from './sections/Waitlist'
 
@@ -23,7 +23,7 @@ export function App({ config = readConfig(), fetcher }: { config?: SiteConfig; f
         <Hero />
         <HowItWorks />
         <Collect />
-        <BhangariMama />
+        <Product />
         <Partners />
         <Mission />
         <Waitlist url={config.waitlistUrl} fetcher={fetcher} />

@@ -13,6 +13,7 @@ export type IconName =
   | 'scale'
   | 'menu'
   | 'close'
+  | 'bulb'
 
 const PATHS: Record<IconName, ReactNode> = {
   check: <path d="M3.5 8.5l3 3 6-7" />,
@@ -76,6 +77,12 @@ const PATHS: Record<IconName, ReactNode> = {
     </g>
   ),
   menu: <path d="M5 9h22M5 16h22M5 23h22" />,
+  bulb: (
+    <>
+      <path d="M12 22h8M13 26h6" />
+      <path d="M16 4a8 8 0 0 0-5 14.2c.7.6 1 1.4 1 2.3V22h8v-1.5c0-.9.4-1.7 1-2.3A8 8 0 0 0 16 4z" />
+    </>
+  ),
   close: <path d="M8 8l16 16M24 8L8 24" />,
   scale: (
     <>
