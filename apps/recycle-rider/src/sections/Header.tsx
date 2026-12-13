@@ -6,6 +6,7 @@ import { useScrolled } from '../hooks/useScrolled'
 const LINKS = [
   { href: '#how', label: 'How it works' },
   { href: '#collect', label: 'What we collect' },
+  { href: '#paper', label: 'Paper' },
   { href: '#product', label: 'Our product' },
   { href: '#partners', label: 'Partners' },
 ]

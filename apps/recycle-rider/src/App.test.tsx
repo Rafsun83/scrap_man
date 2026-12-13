@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from './App'
 import { HINTS } from './sections/Product'
@@ -14,6 +14,7 @@ describe('RecycleRider landing page', () => {
       'The journey of a newspaper bundle',
       'How it works',
       'What we collect',
+      'From your shelf to a brand-new sheet',
       'Our first product is almost here',
       'Who we work with',
       'Be first when we reach your area',
@@ -43,6 +44,28 @@ describe('RecycleRider landing page', () => {
     expect(screen.getByText(HINTS[HINTS.length - 1])).toBeTruthy()
     expect(screen.getByText(/Join the waitlist to hear the name first/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Another hint' })).toBeNull()
+  })
+
+  it('steps through the paper journey', () => {
+    render(<App config={bare} />)
+    const paper = within(document.getElementById('paper')!)
+    expect(paper.getByRole('heading', { level: 3, name: 'Collect' })).toBeTruthy()
+    fireEvent.click(paper.getByRole('button', { name: /Next/ }))
+    expect(paper.getByRole('heading', { level: 3, name: 'Sort' })).toBeTruthy()
+    fireEvent.click(paper.getByRole('button', { name: /New paper/ }))
+    expect(paper.getByRole('heading', { level: 3, name: 'New paper' })).toBeTruthy()
+    expect((paper.getByRole('button', { name: /Next/ }) as HTMLButtonElement).disabled).toBe(true)
+    expect(paper.getByRole('button', { name: /Play again/ })).toBeTruthy()
+  })
+
+  it('works out what your paper saves as you move the slider', async () => {
+    render(<App config={bare} />)
+    expect(screen.getByText('34% of a tree')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('How much old paper is in your home?'), { target: { value: '100' } })
+    // The numbers count up to their new values.
+    expect(await screen.findByText('1.7 trees')).toBeTruthy()
+    expect(await screen.findByText('2,600 L')).toBeTruthy()
+    expect(await screen.findByText('410 kWh')).toBeTruthy()
   })
 
   it('hides contact details and social links that are not configured', () => {

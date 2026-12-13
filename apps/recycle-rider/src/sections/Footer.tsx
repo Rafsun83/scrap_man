@@ -23,6 +23,7 @@ export function Footer({ config }: { config: SiteConfig }) {
           <h3 id="footer-company">Company</h3>
           <ul>
             <li><a href="#how">How it works</a></li>
+            <li><a href="#paper">Paper's second life</a></li>
             <li><a href="#product">Our product</a></li>
             <li><a href="#partners">Partners</a></li>
           </ul>

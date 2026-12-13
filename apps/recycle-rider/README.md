@@ -30,9 +30,10 @@ The contact field takes a Bangladeshi mobile number (`01[3-9]` + 8 digits, `+880
 | Path | What it holds |
 | --- | --- |
 | `src/App.tsx` | Section order |
-| `src/sections/` | Header, Hero (with the example journey card), HowItWorks, Collect, Product (coming soon), Partners, Mission, Waitlist, Footer |
+| `src/sections/` | Header, Hero (with the example journey card), HowItWorks, Collect, Paper (journey player, impact calculator, fibre fact), Product (coming soon), Partners, Mission, Waitlist, Footer |
 | `src/components/` | `Logo` (`public/logo.png`), `Icon` (the design's line icons) |
-| `src/lib/` | `config.ts` (settings above), `waitlist.ts` (checking and sending the form) |
+| `src/components/PaperStages.tsx` | The six paper stages: copy and animated drawings |
+| `src/lib/` | `config.ts` (settings above), `waitlist.ts` (checking and sending the form), `paperImpact.ts` (calculator figures and their source) |
 | `src/styles/` | `tokens.css` (colours, fonts), `base.css`, `layout.css` (container, buttons, section titles), `sections.css` |
 
 ## Differences from the design

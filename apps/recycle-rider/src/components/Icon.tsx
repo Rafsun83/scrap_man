@@ -14,6 +14,12 @@ export type IconName =
   | 'menu'
   | 'close'
   | 'bulb'
+  | 'play'
+  | 'pause'
+  | 'arrow-left'
+  | 'arrow-right'
+  | 'drop'
+  | 'bolt'
 
 const PATHS: Record<IconName, ReactNode> = {
   check: <path d="M3.5 8.5l3 3 6-7" />,
@@ -77,6 +83,12 @@ const PATHS: Record<IconName, ReactNode> = {
     </g>
   ),
   menu: <path d="M5 9h22M5 16h22M5 23h22" />,
+  play: <path d="M10 6.5v19l15-9.5z" />,
+  pause: <path d="M11 7v18M21 7v18" />,
+  'arrow-left': <path d="M26 16H7M14 8l-8 8 8 8" />,
+  'arrow-right': <path d="M6 16h19M18 8l8 8-8 8" />,
+  drop: <path d="M16 4c5 7 9 11.5 9 16a9 9 0 0 1-18 0c0-4.5 4-9 9-16z" />,
+  bolt: <path d="M18 3L7 18h8l-2 11 11-15h-8z" />,
   bulb: (
     <>
       <path d="M12 22h8M13 26h6" />

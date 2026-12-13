@@ -7,6 +7,7 @@ import { Hero } from './sections/Hero'
 import { HowItWorks } from './sections/HowItWorks'
 import { Mission } from './sections/Mission'
 import { Product } from './sections/Product'
+import { Paper } from './sections/Paper'
 import { Partners } from './sections/Partners'
 import { Waitlist } from './sections/Waitlist'
 
@@ -23,6 +24,7 @@ export function App({ config = readConfig(), fetcher }: { config?: SiteConfig; f
         <Hero />
         <HowItWorks />
         <Collect />
+        <Paper />
         <Product />
         <Partners />
         <Mission />
