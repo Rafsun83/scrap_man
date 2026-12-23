@@ -12,13 +12,12 @@ async function main() {
   await dataSource.initialize();
   try {
     for (const [i, c] of CATEGORIES.entries()) {
+      // Admins own categories once they exist (names, hints, icons, removal), so never overwrite them here.
       await dataSource.query(
-        `INSERT INTO categories (code, name_bn, name_en, pricing_type, icon, sort_order)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         ON CONFLICT (code) DO UPDATE
-           SET name_bn = EXCLUDED.name_bn, name_en = EXCLUDED.name_en,
-               pricing_type = EXCLUDED.pricing_type, icon = EXCLUDED.icon, sort_order = EXCLUDED.sort_order`,
-        [c.code, c.nameBn, c.nameEn, c.pricingType, c.icon, i],
+        `INSERT INTO categories (code, name_bn, name_en, hint_bn, hint_en, pricing_type, icon, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         ON CONFLICT (code) DO NOTHING`,
+        [c.code, c.nameBn, c.nameEn, c.hintBn, c.hintEn, c.pricingType, c.icon, i],
       );
     }
     console.log(`Categories: ${CATEGORIES.length} ready`);

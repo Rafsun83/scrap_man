@@ -12,12 +12,19 @@ docker build -f docker/landing/Dockerfile .   # nginx image on :8080; also in do
 
 `VITE_API_URL` points the page at another API (default: same origin `/api/v1`).
 
+**Get the app (`#app`):** a Google Play button and a QR code. Until the app is published the section is a demo:
+the button is disabled, the QR code is greyed out under a "Demo" stamp, and a note says the app is coming. When the
+listing is live, set the link and rebuild; the button, the QR code and the Collectors section link all switch over:
+
+- local / `pnpm build`: `VITE_PLAY_STORE_URL=https://play.google.com/store/apps/details?id=com.bhangariwala` in `apps/landing/.env.local`
+- `docker-compose.prod.yml`: `PLAY_STORE_URL=...` in `.env.prod` (a build argument of the landing image)
+
 ## Layout
 
 | Path | What it holds |
 | --- | --- |
 | `src/App.tsx` | Section order; loads the rate board once and hands it to the hero and the rates section |
-| `src/sections/` | One file per page section: Header, Hero, Promises, HowItWorks, Rates, Items, Safety, Collectors, Faq, Footer |
+| `src/sections/` | One file per page section: Header, Hero, Promises, HowItWorks, Rates, Items, Green, Safety, Collectors, GetApp, Faq, Footer |
 | `src/components/` | Shared pieces: BrandMark (logo L3), Icon (line icons), RateList (the H2 dotted-leader rate rows), SectionHeading, LangProvider |
 | `src/hooks/useRateBoard.ts` | Loading, ready, empty (nothing published yet) and error states, with retry |
 | `src/api/rates.ts` | The two fetches |

@@ -109,6 +109,19 @@ describe('Live events over Socket.IO (e2e)', () => {
     }
   });
 
+  it('categories.changed reaches every connected user when an admin adds or changes a category', async () => {
+    const adminSession = await makeAdminSession(ctx);
+    const [hc, cc] = await Promise.all([connect(await makeHousehold(ctx)), connect(await makeCollector(ctx, { at: north(200) }))]);
+    await ctx
+      .http()
+      .patch('/api/v1/admin/categories/IRON')
+      .set(bearer(adminSession.token))
+      .send({ nameEn: 'Iron and steel' })
+      .expect(200);
+    await settle();
+    for (const c of [hc, cc]) expect(c.named('categories.changed')).toEqual([{ code: 'IRON', at: expect.any(String) }]);
+  });
+
   it('accept tells the household and takes the request away from other collectors', async () => {
     const household = await makeHousehold(ctx);
     const winner = await makeCollector(ctx, { at: north(200) });

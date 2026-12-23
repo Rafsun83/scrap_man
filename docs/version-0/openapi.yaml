@@ -119,7 +119,16 @@ paths:
     get:
       tags: [Catalog]
       summary: Active scrap categories
+      description: |
+        The items BhangariWala buys today, in display order. Admins add, edit and remove them
+        (`/admin/categories`); clients refetch on `categories.changed`. With includeRemoved=true, removed
+        categories come too (isActive false), so old pickups, ledgers and notifications can still show their
+        names; lists people pick from show only active ones.
       security: []
+      parameters:
+        - name: includeRemoved
+          in: query
+          schema: { type: boolean, default: false }
       responses:
         '200':
           description: Categories in display order
@@ -924,6 +933,57 @@ paths:
       responses:
         '204': { description: Published }
 
+  /admin/categories:
+    post:
+      tags: [Admin]
+      summary: Add a scrap category
+      description: |
+        Admin only. The code is made from nameEn (upper case, words joined by `_`, e.g. "Copper wire" ->
+        COPPER_WIRE) and never changes; neither does pricingType. The new category goes last in display order.
+        A name whose code is already taken, by an active or a removed category, is VALIDATION_ERROR with
+        `details.existingCode` (restore a removed one instead). A PER_KG category can be requested once its first
+        rate is published. Sends `categories.changed` to every connected user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoryInput' }
+      responses:
+        '201':
+          description: The new category
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Category' }
+        '400': { $ref: '#/components/responses/Error' }
+
+  /admin/categories/{code}:
+    parameters:
+      - name: code
+        in: path
+        required: true
+        schema: { type: string }
+    patch:
+      tags: [Admin]
+      summary: Edit, remove or restore a scrap category
+      description: |
+        Admin only. Changes names, hints and icon. isActive false removes the category from every list people
+        pick from, the rate board and A2; pickups that already list it keep it (rate, weighing, history).
+        isActive true restores it. Removing the last active category is VALIDATION_ERROR. 404 NOT_FOUND for an
+        unknown code. Sends `categories.changed` to every connected user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoryUpdate' }
+      responses:
+        '200':
+          description: The category after the change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Category' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
   /admin/collectors:
     get:
       tags: [Admin]
@@ -1350,8 +1410,38 @@ components:
         code: { type: string, examples: [IRON] }
         nameBn: { type: string }
         nameEn: { type: string }
+        hintBn: { type: [string, 'null'], description: 'Examples of what counts, e.g. "পুরোনো রড, গ্রিল, টিন"' }
+        hintEn: { type: [string, 'null'] }
         pricingType: { type: string, enum: [PER_KG, ON_INSPECTION] }
-        icon: { type: string }
+        icon: { $ref: '#/components/schemas/CategoryIcon' }
+        isActive: { type: boolean, description: false once an admin removes it (only with includeRemoved) }
+
+    CategoryIcon:
+      type: string
+      description: One of the fixed category icons that every app can draw (`CATEGORY_ICONS` in @bw/shared)
+      enum: [iron, newspaper, bottle, carton, can, device, glass, wire, book, battery, box]
+
+    CategoryInput:
+      type: object
+      required: [nameBn, nameEn, pricingType, icon]
+      properties:
+        nameBn: { type: string, minLength: 1, maxLength: 60 }
+        nameEn: { type: string, minLength: 1, maxLength: 60, description: Must contain a letter or digit; the code is made from it }
+        hintBn: { type: [string, 'null'], maxLength: 120 }
+        hintEn: { type: [string, 'null'], maxLength: 120 }
+        pricingType: { type: string, enum: [PER_KG, ON_INSPECTION] }
+        icon: { $ref: '#/components/schemas/CategoryIcon' }
+
+    CategoryUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        nameBn: { type: string, minLength: 1, maxLength: 60 }
+        nameEn: { type: string, minLength: 1, maxLength: 60 }
+        hintBn: { type: [string, 'null'], maxLength: 120 }
+        hintEn: { type: [string, 'null'], maxLength: 120 }
+        icon: { $ref: '#/components/schemas/CategoryIcon' }
+        isActive: { type: boolean }
 
     Rate:
       type: object
@@ -1799,11 +1889,12 @@ components:
         collector.verification: the collector an admin approved or rejected. collector.applied: admins only, when a
         collector submits (or resubmits) an application. ops.alert: admins only, when a new ops alert appears.
         rates.published: every connected user, when an admin publishes or corrects rates (clients refetch
-        GET /rates/today and the notification feed).
+        GET /rates/today and the notification feed). categories.changed: every connected user, when an admin adds,
+        edits, removes or restores a category (clients refetch GET /categories and GET /rates/today).
       enum: [request.created, request.taken, request.expired, pickup.accepted, pickup.released, collector.location,
              pickup.arrived, pickup.code_locked, pickup.weighed, pickup.confirmed, pickup.disputed, pickup.paid,
              pickup.cancelled, dispute.opened, dispute.resolved, collector.verification, collector.applied, ops.alert,
-             rates.published]
+             rates.published, categories.changed]
 
     EventRatesPublished:
       description: rates.published (every connected user). Clients refetch GET /rates/today for the rates.
@@ -1811,6 +1902,14 @@ components:
       required: [effectiveDate, at]
       properties:
         effectiveDate: { type: string, format: date, description: The day the published rates take effect }
+        at: { type: string, format: date-time }
+
+    EventCategoriesChanged:
+      description: categories.changed (every connected user). Clients refetch GET /categories and GET /rates/today.
+      type: object
+      required: [code, at]
+      properties:
+        code: { type: string, description: The category that was added or changed }
         at: { type: string, format: date-time }
 
     EventCollectorApplied:

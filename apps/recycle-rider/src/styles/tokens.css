@@ -1,0 +1,38 @@
+/* RecycleRider colours and type, taken from the design canvas. */
+:root {
+  --forest: #0e5b3a;      /* headings, primary buttons, footer */
+  --forest-deep: #0f5a3a; /* product band */
+  --phone: #08331f;       /* app preview frame */
+  --leaf: #2d7a2b;        /* links, small labels, icons */
+  --green: #3fa535;       /* step rings, done dots */
+  --lime: #8dd14f;        /* hills, focus ring */
+  --mint: #e3f4d6;        /* mission band, "Now" chip */
+  --sky: #e6f2f4;         /* header and hero */
+  --sun: #ffc83d;         /* product accent, "coming soon" */
+  --sun-text: #b5e38a;    /* light labels on the dark band */
+  --on-dark: #e3f0e8;
+  --on-dark-muted: #b9d3c4;
+  --footer-line: #2e7a56;
+
+  --ground: #fafbf7;
+  --surface: #ffffff;
+  --ink: #1f3a2c;
+  --ink-soft: #34503f;
+  --muted: #4a5e52;
+  --line: #e3ece4;
+  --line-card: #d7e8cf;
+  --line-dash: #b9d7ac;
+  --line-input: #cfdcd4;
+  --error: #b3261e;
+
+  --font-body: 'Poppins', system-ui, sans-serif;
+  --font-hand: 'Kalam', cursive;
+  --font-bangla: 'Baloo Da 2', 'Hind Siliguri', sans-serif;
+  --font-bangla-body: 'Hind Siliguri', sans-serif;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --header-h: 82px;
+
+  --page: 1200px;
+  --gutter: 32px;
+}

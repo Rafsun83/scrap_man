@@ -185,10 +185,18 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Active scrap categories */
+        /**
+         * Active scrap categories
+         * @description The items BhangariWala buys today, in display order. Admins add, edit and remove them
+         *     (`/admin/categories`); clients refetch on `categories.changed`. With includeRemoved=true, removed
+         *     categories come too (isActive false), so old pickups, ledgers and notifications can still show their
+         *     names; lists people pick from show only active ones.
+         */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    includeRemoved?: boolean;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -1906,6 +1914,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a scrap category
+         * @description Admin only. The code is made from nameEn (upper case, words joined by `_`, e.g. "Copper wire" ->
+         *     COPPER_WIRE) and never changes; neither does pricingType. The new category goes last in display order.
+         *     A name whose code is already taken, by an active or a removed category, is VALIDATION_ERROR with
+         *     `details.existingCode` (restore a removed one instead). A PER_KG category can be requested once its first
+         *     rate is published. Sends `categories.changed` to every connected user.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CategoryInput"];
+                };
+            };
+            responses: {
+                /** @description The new category */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Category"];
+                    };
+                };
+                400: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/categories/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit, remove or restore a scrap category
+         * @description Admin only. Changes names, hints and icon. isActive false removes the category from every list people
+         *     pick from, the rate board and A2; pickups that already list it keep it (rate, weighing, history).
+         *     isActive true restores it. Removing the last active category is VALIDATION_ERROR. 404 NOT_FOUND for an
+         *     unknown code. Sends `categories.changed` to every connected user.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CategoryUpdate"];
+                };
+            };
+            responses: {
+                /** @description The category after the change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Category"];
+                    };
+                };
+                400: components["responses"]["Error"];
+                404: components["responses"]["Error"];
+            };
+        };
+        trace?: never;
+    };
     "/admin/collectors": {
         parameters: {
             query?: never;
@@ -2570,9 +2678,37 @@ export interface components {
             code?: string;
             nameBn?: string;
             nameEn?: string;
+            /** @description Examples of what counts, e.g. "পুরোনো রড, গ্রিল, টিন" */
+            hintBn?: string | null;
+            hintEn?: string | null;
             /** @enum {string} */
             pricingType?: "PER_KG" | "ON_INSPECTION";
-            icon?: string;
+            icon?: components["schemas"]["CategoryIcon"];
+            /** @description false once an admin removes it (only with includeRemoved) */
+            isActive?: boolean;
+        };
+        /**
+         * @description One of the fixed category icons that every app can draw (`CATEGORY_ICONS` in @bw/shared)
+         * @enum {string}
+         */
+        CategoryIcon: "iron" | "newspaper" | "bottle" | "carton" | "can" | "device" | "glass" | "wire" | "book" | "battery" | "box";
+        CategoryInput: {
+            nameBn: string;
+            /** @description Must contain a letter or digit; the code is made from it */
+            nameEn: string;
+            hintBn?: string | null;
+            hintEn?: string | null;
+            /** @enum {string} */
+            pricingType: "PER_KG" | "ON_INSPECTION";
+            icon: components["schemas"]["CategoryIcon"];
+        };
+        CategoryUpdate: {
+            nameBn?: string;
+            nameEn?: string;
+            hintBn?: string | null;
+            hintEn?: string | null;
+            icon?: components["schemas"]["CategoryIcon"];
+            isActive?: boolean;
         };
         Rate: {
             categoryCode?: string;
@@ -3000,10 +3136,11 @@ export interface components {
          *     collector.verification: the collector an admin approved or rejected. collector.applied: admins only, when a
          *     collector submits (or resubmits) an application. ops.alert: admins only, when a new ops alert appears.
          *     rates.published: every connected user, when an admin publishes or corrects rates (clients refetch
-         *     GET /rates/today and the notification feed).
+         *     GET /rates/today and the notification feed). categories.changed: every connected user, when an admin adds,
+         *     edits, removes or restores a category (clients refetch GET /categories and GET /rates/today).
          * @enum {string}
          */
-        SocketEvents: "request.created" | "request.taken" | "request.expired" | "pickup.accepted" | "pickup.released" | "collector.location" | "pickup.arrived" | "pickup.code_locked" | "pickup.weighed" | "pickup.confirmed" | "pickup.disputed" | "pickup.paid" | "pickup.cancelled" | "dispute.opened" | "dispute.resolved" | "collector.verification" | "collector.applied" | "ops.alert" | "rates.published";
+        SocketEvents: "request.created" | "request.taken" | "request.expired" | "pickup.accepted" | "pickup.released" | "collector.location" | "pickup.arrived" | "pickup.code_locked" | "pickup.weighed" | "pickup.confirmed" | "pickup.disputed" | "pickup.paid" | "pickup.cancelled" | "dispute.opened" | "dispute.resolved" | "collector.verification" | "collector.applied" | "ops.alert" | "rates.published" | "categories.changed";
         /** @description rates.published (every connected user). Clients refetch GET /rates/today for the rates. */
         EventRatesPublished: {
             /**
@@ -3011,6 +3148,13 @@ export interface components {
              * @description The day the published rates take effect
              */
             effectiveDate: string;
+            /** Format: date-time */
+            at: string;
+        };
+        /** @description categories.changed (every connected user). Clients refetch GET /categories and GET /rates/today. */
+        EventCategoriesChanged: {
+            /** @description The category that was added or changed */
+            code: string;
             /** Format: date-time */
             at: string;
         };

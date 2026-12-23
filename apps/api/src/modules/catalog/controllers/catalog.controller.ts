@@ -1,9 +1,18 @@
-import { Body, Controller, Get, HttpCode, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { CurrentUser, Public, Roles } from '../../../common/auth.decorators.js';
 import { ZodPipe } from '../../../common/zod.pipe.js';
 import type { UserEntity } from '../../users/entities/user.entity.js';
 import { adminRatesQueryDto, type AdminRatesDto, type AdminRatesQueryDto } from '../dtos/admin-rates.dto.js';
+import { categoriesQueryDto, type CategoriesQueryDto } from '../dtos/categories-query.dto.js';
 import type { CategoryDto } from '../dtos/category.dto.js';
+import {
+  categoryCodeDto,
+  createCategoryDto,
+  updateCategoryDto,
+  type CategoryCodeDto,
+  type CreateCategoryDto,
+  type UpdateCategoryDto,
+} from '../dtos/category-input.dto.js';
 import { publishRatesDto, type PublishRatesDto } from '../dtos/publish-rates.dto.js';
 import type { TodayRatesDto } from '../dtos/today-rates.dto.js';
 import { CatalogService } from '../services/catalog.service.js';
@@ -14,8 +23,23 @@ export class CatalogController {
 
   @Public()
   @Get('categories')
-  categories(): Promise<CategoryDto[]> {
-    return this.catalogService.activeCategories();
+  categories(@Query(new ZodPipe(categoriesQueryDto)) query: CategoriesQueryDto): Promise<CategoryDto[]> {
+    return this.catalogService.categories(query.includeRemoved);
+  }
+
+  @Roles('ADMIN')
+  @Post('admin/categories')
+  createCategory(@Body(new ZodPipe(createCategoryDto)) body: CreateCategoryDto): Promise<CategoryDto> {
+    return this.catalogService.createCategory(body);
+  }
+
+  @Roles('ADMIN')
+  @Patch('admin/categories/:code')
+  updateCategory(
+    @Param(new ZodPipe(categoryCodeDto)) params: CategoryCodeDto,
+    @Body(new ZodPipe(updateCategoryDto)) body: UpdateCategoryDto,
+  ): Promise<CategoryDto> {
+    return this.catalogService.updateCategory(params.code, body);
   }
 
   @Public()

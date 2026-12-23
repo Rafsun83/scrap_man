@@ -116,6 +116,7 @@ export const SOCKET_EVENTS = [
   'collector.applied',
   'ops.alert',
   'rates.published',
+  'categories.changed',
 ] as const;
 export type SocketEvent = (typeof SOCKET_EVENTS)[number];
 

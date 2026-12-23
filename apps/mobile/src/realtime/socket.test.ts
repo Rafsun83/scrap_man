@@ -23,6 +23,15 @@ describe('live events', () => {
     expect(spy).toHaveBeenCalledTimes(2);
   });
 
+  it('refetches categories and today\u2019s rates when an admin changes an item', () => {
+    const qc = new QueryClient();
+    const spy = jest.spyOn(qc, 'invalidateQueries');
+    handleEvent(qc, 'categories.changed', { code: 'IRON', at: '' });
+    expect(spy).toHaveBeenCalledWith({ queryKey: ['categories'] });
+    expect(spy).toHaveBeenCalledWith({ queryKey: ['rates', 'today'] });
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
   it('refetches for dispute events and expiry', () => {
     const qc = new QueryClient();
     const spy = jest.spyOn(qc, 'invalidateQueries');

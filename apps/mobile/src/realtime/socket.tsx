@@ -74,6 +74,12 @@ export function handleEvent(qc: QueryClient, event: string, payload: unknown) {
     qc.invalidateQueries({ queryKey: keys.notifications });
     return;
   }
+  if (event === 'categories.changed') {
+    // An admin added, renamed, removed or restored an item: names, pick lists and the rate board.
+    qc.invalidateQueries({ queryKey: keys.categories });
+    qc.invalidateQueries({ queryKey: keys.rates });
+    return;
+  }
   if (event === 'collector.location') {
     const p = payload as { pickupId: string } & Location;
     setCollectorLocation(p.pickupId, { lat: p.lat, lng: p.lng, at: p.at });

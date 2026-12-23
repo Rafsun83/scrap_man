@@ -1,5 +1,6 @@
 import { localDigits, type LandingStringKey } from '@bw/shared'
 import { Icon } from '../components/Icon'
+import { APP_LINK } from '../lib/app-link'
 import { SectionHeading } from '../components/SectionHeading'
 import { useT } from '../lib/i18n'
 
@@ -10,8 +11,10 @@ const STEPS: LandingStringKey[] = ['collectorsStep1', 'collectorsStep2', 'collec
 export function Collectors() {
   const { t, lang } = useT()
   return (
-    <section id="collectors" className="section dark" aria-labelledby="collectors-title">
-      <div className="container collectors-layout">
+    <section id="collectors" className="section collectors-section" aria-labelledby="collectors-title">
+      <div className="container">
+      <div className="collectors-panel reveal">
+      <div className="collectors-layout">
         <div>
           <SectionHeading
             id="collectors-title"
@@ -23,15 +26,16 @@ export function Collectors() {
           <ul className="perk-list">
             {PERKS.map((key) => (
               <li key={key}>
-                <Icon name="check" size={22} />
+                <Icon name="check" size={24} />
                 {t(key)}
               </li>
             ))}
           </ul>
-          <p className="app-soon on-dark">
+          <a className="app-soon on-dark" href="#app">
             <Icon name="phone" size={18} />
-            {t('appSoon')}
-          </p>
+            {t(APP_LINK.demo ? 'appSoon' : 'appGetLink')}
+            <Icon name="arrowRight" size={16} />
+          </a>
         </div>
 
         <div className="collector-cards">
@@ -46,7 +50,7 @@ export function Collectors() {
               ))}
             </ul>
           </div>
-          <div className="collector-card yellow">
+          <div className="collector-card light">
             <h3>
               <Icon name="bolt" />
               {t('collectorsStepsTitle')}
@@ -63,6 +67,8 @@ export function Collectors() {
             </ol>
           </div>
         </div>
+      </div>
+      </div>
       </div>
     </section>
   )

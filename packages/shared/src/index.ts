@@ -1,5 +1,6 @@
 export * from './theme.js';
 export * from './enums.js';
+export * from './categories.js';
 export * from './i18n.js';
 export * from './admin-i18n.js';
 export * from './landing-i18n.js';
@@ -11,6 +12,9 @@ import type { components } from './generated/api.js';
 export type Pickup = components['schemas']['Pickup'];
 export type User = components['schemas']['User'];
 export type Category = components['schemas']['Category'];
+export type CategoryInput = components['schemas']['CategoryInput'];
+export type CategoryUpdate = components['schemas']['CategoryUpdate'];
+export type EventCategoriesChanged = components['schemas']['EventCategoriesChanged'];
 export type Rate = components['schemas']['Rate'];
 export type ApiErrorBody = components['schemas']['Error'];
 export type Dispute = components['schemas']['Dispute'];

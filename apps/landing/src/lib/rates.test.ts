@@ -9,6 +9,15 @@ const categories: Category[] = [
 ]
 
 describe('buildRateBoard', () => {
+  it('carries each item\u2019s icon and hints for the "what we buy" list', () => {
+    const board = buildRateBoard(
+      [{ code: 'GLASS', nameBn: 'কাচ', nameEn: 'Glass', hintBn: 'বোতল', hintEn: 'Bottles', pricingType: 'PER_KG', icon: 'glass' }, { code: 'X' }],
+      { rates: [] },
+    )
+    expect(board.rows[0]).toMatchObject({ icon: 'glass', hintBn: 'বোতল', hintEn: 'Bottles' })
+    expect(board.rows[1]).toMatchObject({ icon: 'box', hintBn: null, hintEn: null })
+  })
+
   it('keeps category order and joins rates by code', () => {
     const board = buildRateBoard(categories, {
       effectiveDate: '2026-11-20',
